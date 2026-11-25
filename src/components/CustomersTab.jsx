@@ -18,7 +18,8 @@ import {
   UserPlus,
   ArrowRight,
   ExternalLink,
-  Layers
+  Layers,
+  Coins
 } from 'lucide-react';
 import { customersApi, schemesApi } from '../api';
 
@@ -46,7 +47,7 @@ export default function CustomersTab({
     phone: '',
     email: '',
     address: '',
-    clientPetraID: clients.length > 0 ? (clients[0].petraID || clients[0].petraId) : '',
+    clientPetraID: '',
   });
   const [alsoEnrollScheme, setAlsoEnrollScheme] = useState(false);
   const [initialSchemeId, setInitialSchemeId] = useState('');
@@ -132,7 +133,7 @@ export default function CustomersTab({
           phone: '',
           email: '',
           address: '',
-          clientPetraID: clients.length > 0 ? (clients[0].petraID || clients[0].petraId) : '',
+          clientPetraID: '',
         });
         setAlsoEnrollScheme(false);
         setInitialSchemeId('');
@@ -188,15 +189,7 @@ export default function CustomersTab({
 
         {isAdmin && (
           <button
-            onClick={() => {
-              if (clients.length > 0) {
-                setNewCustomer((prev) => ({
-                  ...prev,
-                  clientPetraID: prev.clientPetraID || (clients[0].petraID || clients[0].petraId),
-                }));
-              }
-              setShowCreateModal(true);
-            }}
+            onClick={() => setShowCreateModal(true)}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
           >
             <Plus className="w-3.5 h-3.5 text-[#c59b27]" />
@@ -303,21 +296,31 @@ export default function CustomersTab({
                       <td className="py-3.5 px-6 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
                           {isAdmin && (
-                            <button
-                              onClick={() => {
-                                setEnrollingCustomer(cust);
-                                const available = schemes.filter(s => {
-                                  if (!s.clientPetraID) return true;
-                                  return activeEmps.some(e => e.clientPetraID === s.clientPetraID);
-                                });
-                                if (available.length > 0) setQuickSchemeId(available[0].id.toString());
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 shadow-2xs"
-                              title="Enroll in Scheme"
-                            >
-                              <Layers className="w-3 h-3 text-[#c59b27]" />
-                              Enroll
-                            </button>
+                            <>
+                              <button
+                                onClick={() => {
+                                  setEnrollingCustomer(cust);
+                                  const available = schemes.filter(s => {
+                                    if (!s.clientPetraID) return true;
+                                    return activeEmps.some(e => e.clientPetraID === s.clientPetraID);
+                                  });
+                                  if (available.length > 0) setQuickSchemeId(available[0].id.toString());
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 shadow-2xs"
+                                title="Enroll in Scheme"
+                              >
+                                <Layers className="w-3 h-3 text-[#c59b27]" />
+                                Enroll
+                              </button>
+                              <button
+                                onClick={() => onSelectCustomer(cust.petraID)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 shadow-2xs"
+                                title="Deposit Contribution or Record Redemption"
+                              >
+                                <Coins className="w-3 h-3 text-[#c59b27]" />
+                                Transact
+                              </button>
+                            </>
                           )}
                           <button
                             onClick={() => onSelectCustomer(cust.petraID)}
@@ -374,9 +377,8 @@ export default function CustomersTab({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Primary Employer / Sponsoring Client *</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Primary Employer / Sponsoring Client (Optional)</label>
                 <select
-                  required
                   value={newCustomer.clientPetraID}
                   onChange={(e) => {
                     const cid = e.target.value;
@@ -384,6 +386,7 @@ export default function CustomersTab({
                   }}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
                 >
+                  <option value="">— No Employer / Independent Contributor —</option>
                   {clients.map((c) => {
                     const id = c.petraID || c.petraId;
                     return (
@@ -394,7 +397,7 @@ export default function CustomersTab({
                   })}
                 </select>
                 <p className="text-[11px] text-slate-400 mt-1">
-                  Establishes the contributor's first active employment record. Additional employers can be attached later.
+                  Optional. Leave unselected for independent contributors, or attach employers anytime on their profile.
                 </p>
               </div>
 

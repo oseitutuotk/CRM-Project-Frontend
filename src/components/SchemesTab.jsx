@@ -32,6 +32,7 @@ export default function SchemesTab({
   const [deletingSchemeId, setDeletingSchemeId] = useState(null);
 
   // New Scheme Form
+  const [sponsorshipType, setSponsorshipType] = useState('open');
   const [newScheme, setNewScheme] = useState({
     name: '',
     code: '',
@@ -77,15 +78,20 @@ export default function SchemesTab({
   const handleCreateScheme = async (e) => {
     e.preventDefault();
     setCreateError('');
+    if (sponsorshipType === 'standalone' && !newScheme.clientPetraID) {
+      setCreateError('Please select the corporate client this standalone scheme belongs to.');
+      return;
+    }
     setCreateSubmitting(true);
     try {
       const payload = {
         ...newScheme,
-        clientPetraID: newScheme.clientPetraID ? newScheme.clientPetraID : null,
+        clientPetraID: sponsorshipType === 'standalone' ? newScheme.clientPetraID : null,
       };
       const res = await onCreateScheme(payload);
       if (res.ok) {
         setShowCreateModal(false);
+        setSponsorshipType('open');
         setNewScheme({ name: '', code: '', description: '', tier: 0, clientPetraID: '' });
         onRefresh();
       } else {
@@ -472,30 +478,72 @@ export default function SchemesTab({
                 </div>
               </div>
 
-              {/* Standalone Corporate Client Selection */}
+              {/* Two-step Classification & Standalone Corporate Client Selection */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Classification / Sponsorship
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Classification / Sponsorship *
                 </label>
-                <select
-                  value={newScheme.clientPetraID || ''}
-                  onChange={(e) => setNewScheme({ ...newScheme, clientPetraID: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
-                >
-                  <option value="">Open Master Trust (Available to any employer's workers)</option>
-                  {clients.map((c) => {
-                    const id = c.petraID || c.petraId;
-                    return (
-                      <option key={id} value={id}>
-                        Standalone Scheme for {c.name} ({id})
-                      </option>
-                    );
-                  })}
-                </select>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Standalone schemes are restricted strictly to active employees of that designated employer.
-                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSponsorshipType('open');
+                      setNewScheme({ ...newScheme, clientPetraID: '' });
+                    }}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left ${
+                      sponsorshipType === 'open'
+                        ? 'bg-[#0f1d33] text-white border-[#0f1d33]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Open Master Trust
+                    <span className={`block text-[10px] font-normal mt-0.5 ${sponsorshipType === 'open' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      Open to any company
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSponsorshipType('standalone')}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left ${
+                      sponsorshipType === 'standalone'
+                        ? 'bg-[#0f1d33] text-white border-[#0f1d33]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Standalone Scheme
+                    <span className={`block text-[10px] font-normal mt-0.5 ${sponsorshipType === 'standalone' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      Single company only
+                    </span>
+                  </button>
+                </div>
               </div>
+
+              {sponsorshipType === 'standalone' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Sponsoring Corporate Client *
+                  </label>
+                  <select
+                    required
+                    value={newScheme.clientPetraID || ''}
+                    onChange={(e) => setNewScheme({ ...newScheme, clientPetraID: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  >
+                    <option value="">— Select Corporate Client —</option>
+                    {clients.map((c) => {
+                      const id = c.petraID || c.petraId;
+                      return (
+                        <option key={id} value={id}>
+                          {c.name} ({id})
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Standalone schemes are restricted strictly to active employees of the selected employer.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">

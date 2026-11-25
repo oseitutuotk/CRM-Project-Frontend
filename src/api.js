@@ -56,6 +56,7 @@ async function request(path, options = {}) {
 
   try {
     const response = await fetch(url, {
+      cache: 'no-store',
       ...options,
       headers,
     });
@@ -160,7 +161,7 @@ export const customersApi = {
         phone,
         email,
         address: address || '',
-        clientPetraID,
+        clientPetraID: clientPetraID || null,
       }),
     });
   },
@@ -204,6 +205,37 @@ export const customersApi = {
       method: 'POST',
       body: JSON.stringify({
         schemeId: Number(schemeId),
+      }),
+    });
+  },
+  addContribution: async (petraId, { schemeId, amount, clientPetraID }) => {
+    return request(`/api/customers/${encodeURIComponent(petraId)}/contributions`, {
+      method: 'POST',
+      body: JSON.stringify({
+        schemeId: Number(schemeId),
+        amount: Number(amount),
+        clientPetraID: clientPetraID || null,
+      }),
+    });
+  },
+  getContributions: async (petraId, { page = 1, pageSize = 50, schemeId, source } = {}) => {
+    const params = new URLSearchParams();
+    params.set('page', page);
+    params.set('pageSize', pageSize);
+    if (schemeId) params.set('schemeId', schemeId);
+    if (source) params.set('source', source);
+    return request(`/api/customers/${encodeURIComponent(petraId)}/contributions?${params.toString()}`);
+  },
+  getRedemptions: async (petraId, { schemeId } = {}) => {
+    const query = schemeId ? `?schemeId=${encodeURIComponent(schemeId)}` : '';
+    return request(`/api/customers/${encodeURIComponent(petraId)}/redemptions${query}`);
+  },
+  migrateScheme: async (petraId, { sourceSchemeId, targetSchemeId }) => {
+    return request(`/api/customers/${encodeURIComponent(petraId)}/migrate`, {
+      method: 'POST',
+      body: JSON.stringify({
+        sourceSchemeId: Number(sourceSchemeId),
+        targetSchemeId: Number(targetSchemeId),
       }),
     });
   },

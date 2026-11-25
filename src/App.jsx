@@ -4,9 +4,10 @@ import Dashboard from './components/Dashboard';
 import ClientsTab from './components/ClientsTab';
 import CustomersTab from './components/CustomersTab';
 import SchemesTab from './components/SchemesTab';
+import UsersTab from './components/UsersTab';
 import ClientDetailPage from './components/ClientDetailPage';
 import CustomerDetailPage from './components/CustomerDetailPage';
-import AuthModal from './components/AuthModal';
+import LoginPage from './components/LoginPage';
 import { 
   authApi, 
   clientsApi, 
@@ -14,6 +15,7 @@ import {
   schemesApi, 
   usersApi, 
   enrollmentsApi, 
+  getAuthToken,
   getCurrentUser, 
   setAuthSession 
 } from './api';
@@ -70,6 +72,7 @@ export default function App() {
 
   // Fetch all data from API
   const fetchData = useCallback(async () => {
+    if (!getAuthToken()) return;
     setLoading(true);
     try {
       const [clientsRes, customersRes, schemesRes, usersRes] = await Promise.all([
@@ -84,18 +87,35 @@ export default function App() {
       if (schemesRes.ok && Array.isArray(schemesRes.data)) setSchemes(schemesRes.data);
       if (usersRes.ok && Array.isArray(usersRes.data)) setUsers(usersRes.data);
 
-      // Aggregate enrollments if customers/users exist
+      // Aggregate enrollments across both customers and user accounts
+      const combinedEnrollments = [];
+
       if (customersRes.ok && Array.isArray(customersRes.data) && customersRes.data.length > 0) {
         const custEnrollmentPromises = customersRes.data.map((c) => customersApi.getEnrollments(c.petraID || c.petraId));
         const custEnrollmentResults = await Promise.all(custEnrollmentPromises);
         const allCustEnrollments = custEnrollmentResults
           .filter((res) => res.ok && res.data && Array.isArray(res.data.enrollments))
           .flatMap((res) => res.data.enrollments);
-        setEnrollments(allCustEnrollments);
+        combinedEnrollments.push(...allCustEnrollments);
+      }
+
+      if (usersRes.ok && Array.isArray(usersRes.data) && usersRes.data.length > 0) {
+        const userEnrollmentPromises = usersRes.data.map((u) => usersApi.getUserEnrollments(u.id));
+        const userEnrollmentResults = await Promise.all(userEnrollmentPromises);
+        const allUserEnrollments = userEnrollmentResults
+          .filter((res) => res.ok && Array.isArray(res.data))
+          .flatMap((res) => res.data);
+        combinedEnrollments.push(...allUserEnrollments);
+      }
+
+      if (combinedEnrollments.length > 0) {
+        setEnrollments(combinedEnrollments);
       } else {
         const fallbackRes = await enrollmentsApi.getAll();
         if (fallbackRes.ok && Array.isArray(fallbackRes.data)) {
           setEnrollments(fallbackRes.data);
+        } else {
+          setEnrollments([]);
         }
       }
     } catch (err) {
@@ -106,8 +126,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (currentUser) {
+      fetchData();
+    }
+  }, [currentUser, fetchData]);
+
+  // Also refresh live metrics whenever returning to the Overview tab
+  useEffect(() => {
+    if (currentUser && activeTab === 'dashboard') {
+      fetchData();
+    }
+  }, [activeTab, currentUser, fetchData]);
 
   // Authentication Handlers
   const handleLogin = async (email, password) => {
@@ -143,6 +172,15 @@ export default function App() {
   const handleLogout = () => {
     setAuthSession(null);
     setCurrentUser(null);
+    setClients([]);
+    setCustomers([]);
+    setSchemes([]);
+    setUsers([]);
+    setEnrollments([]);
+    setSelectedClientId(null);
+    setSelectedCustomerId(null);
+    setOverviewModal(null);
+    setActiveTab('dashboard');
     showToast('Signed out of session.', 'info');
   };
 
@@ -286,6 +324,63 @@ export default function App() {
     setOverviewModal(action);
   };
 
+  const toastStack = (
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      {toasts.map((toast) => (
+        <div
+          key={toast.id}
+          className={`pointer-events-auto flex items-start justify-between gap-3 p-3.5 rounded-xl shadow-xl text-xs font-semibold text-white border animate-slideUp transition-all ${
+            toast.type === 'success'
+              ? 'bg-[#0f1d33] border-[#182b49] text-white shadow-[#0f1d33]/20'
+              : toast.type === 'error'
+              ? 'bg-rose-900 border-rose-800 text-rose-50 shadow-rose-900/20'
+              : 'bg-slate-800 border-slate-700 text-slate-100'
+          }`}
+        >
+          <div className="flex items-start gap-2.5">
+            {toast.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 text-[#c59b27] shrink-0 mt-0.5" />
+            ) : toast.type === 'error' ? (
+              <AlertCircle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
+            ) : (
+              <Info className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />
+            )}
+            <div className="space-y-1">
+              <span className="leading-relaxed block">{toast.message}</span>
+              {toast.action && (
+                <button
+                  onClick={() => {
+                    toast.action.onClick();
+                    removeToast(toast.id);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#c59b27] hover:underline"
+                >
+                  {toast.action.label}
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          </div>
+          <button
+            onClick={() => removeToast(toast.id)}
+            className="p-0.5 text-slate-400 hover:text-white transition-colors shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+
+  if (!currentUser) {
+    return (
+      <>
+        {toastStack}
+        <LoginPage onLogin={handleLogin} />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans selection:bg-[#0f1d33] selection:text-white">
       {/* Top Navigation */}
@@ -298,68 +393,10 @@ export default function App() {
       />
 
       {/* Floating Toast Notification Stack with Action Support */}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`pointer-events-auto flex items-start justify-between gap-3 p-3.5 rounded-xl shadow-xl text-xs font-semibold text-white border animate-slideUp transition-all ${
-              toast.type === 'success'
-                ? 'bg-[#0f1d33] border-[#182b49] text-white shadow-[#0f1d33]/20'
-                : toast.type === 'error'
-                ? 'bg-rose-900 border-rose-800 text-rose-50 shadow-rose-900/20'
-                : 'bg-slate-800 border-slate-700 text-slate-100'
-            }`}
-          >
-            <div className="flex items-start gap-2.5">
-              {toast.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-[#c59b27] shrink-0 mt-0.5" />
-              ) : toast.type === 'error' ? (
-                <AlertCircle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
-              ) : (
-                <Info className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />
-              )}
-              <div className="space-y-1">
-                <span className="leading-relaxed block">{toast.message}</span>
-                {toast.action && (
-                  <button
-                    onClick={() => {
-                      toast.action.onClick();
-                      removeToast(toast.id);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#c59b27] hover:underline"
-                  >
-                    {toast.action.label}
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                )}
-              </div>
-            </div>
-            <button
-              onClick={() => removeToast(toast.id)}
-              className="p-0.5 text-slate-400 hover:text-white transition-colors shrink-0"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ))}
-      </div>
+      {toastStack}
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Guest Session Bar */}
-        {!currentUser && (
-          <div className="mb-6 p-4 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs hover:border-slate-300 transition-all duration-200">
-            <div className="text-xs text-slate-600">
-              <strong className="text-slate-900">Guest Mode:</strong> You are viewing read-only records. Sign in with trustee credentials to manage corporate clients, enroll customers, or create schemes.
-            </div>
-            <button
-              onClick={() => setAuthModalOpen(true)}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white shrink-0 self-start sm:self-auto transition-all shadow-2xs active:scale-95"
-            >
-              Sign In
-            </button>
-          </div>
-        )}
 
         {/* Tab Views */}
         {activeTab === 'dashboard' && (
@@ -419,6 +456,17 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'users' && (
+          <UsersTab
+            users={users}
+            schemes={schemes}
+            onRefresh={fetchData}
+            onAddUser={handleRegister}
+            showToast={showToast}
+            currentUser={currentUser}
+          />
+        )}
+
         {activeTab === 'client-detail' && (
           <ClientDetailPage
             clientId={selectedClientId}
@@ -449,6 +497,7 @@ export default function App() {
             onNavigateToClient={handleSelectClient}
             onUpdateCustomer={handleUpdateCustomer}
             onDeleteCustomer={handleDeleteCustomer}
+            onRefresh={fetchData}
             currentUser={currentUser}
             showToast={showToast}
           />
@@ -512,14 +561,6 @@ export default function App() {
           onCreateScheme={handleCreateScheme}
         />
       )}
-
-      {/* Authentication Modal */}
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        onLogin={handleLogin}
-        onRegister={handleRegister}
-      />
     </div>
   );
 }
@@ -642,7 +683,7 @@ function OverviewRegisterCustomerModal({ clients, schemes, initialClientId, onCl
     phone: '',
     email: '',
     address: '',
-    clientPetraID: initialClientId || (clients[0]?.petraID || clients[0]?.petraId || ''),
+    clientPetraID: initialClientId || '',
   });
   const [alsoEnrollScheme, setAlsoEnrollScheme] = useState(false);
   const [initialSchemeId, setInitialSchemeId] = useState('');
@@ -708,13 +749,13 @@ function OverviewRegisterCustomerModal({ clients, schemes, initialClientId, onCl
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Primary Employer / Sponsoring Client *</label>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Primary Employer / Sponsoring Client (Optional)</label>
             <select
-              required
               value={form.clientPetraID}
               onChange={(e) => setForm({ ...form, clientPetraID: e.target.value })}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
             >
+              <option value="">— No Employer / Independent Contributor —</option>
               {clients.map((c) => {
                 const id = c.petraID || c.petraId;
                 return (
@@ -823,6 +864,7 @@ function OverviewRegisterCustomerModal({ clients, schemes, initialClientId, onCl
 
 // In-place Quick Action Dialog for Creating Pension Scheme
 function OverviewCreateSchemeModal({ clients, initialClientId, onClose, onCreateScheme }) {
+  const [sponsorshipType, setSponsorshipType] = useState(initialClientId ? 'standalone' : 'open');
   const [form, setForm] = useState({
     name: '',
     code: '',
@@ -836,11 +878,15 @@ function OverviewCreateSchemeModal({ clients, initialClientId, onClose, onCreate
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (sponsorshipType === 'standalone' && !form.clientPetraID) {
+      setError('Please select the corporate client this standalone scheme belongs to.');
+      return;
+    }
     setSubmitting(true);
     try {
       const payload = {
         ...form,
-        clientPetraID: form.clientPetraID ? form.clientPetraID : null,
+        clientPetraID: sponsorshipType === 'standalone' ? form.clientPetraID : null,
       };
       const res = await onCreateScheme(payload);
       if (res.ok) {
@@ -909,23 +955,63 @@ function OverviewCreateSchemeModal({ clients, initialClientId, onClose, onCreate
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">Classification / Sponsorship</label>
-            <select
-              value={form.clientPetraID || ''}
-              onChange={(e) => setForm({ ...form, clientPetraID: e.target.value })}
-              className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
-            >
-              <option value="">Open Master Trust (Available to any employer)</option>
-              {clients.map((c) => {
-                const id = c.petraID || c.petraId;
-                return (
-                  <option key={id} value={id}>
-                    Standalone Scheme for {c.name} ({id})
-                  </option>
-                );
-              })}
-            </select>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">Classification / Sponsorship *</label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSponsorshipType('open');
+                  setForm({ ...form, clientPetraID: '' });
+                }}
+                className={`px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left ${
+                  sponsorshipType === 'open'
+                    ? 'bg-[#0f1d33] text-white border-[#0f1d33]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                Open Master Trust
+                <span className={`block text-[10px] font-normal mt-0.5 ${sponsorshipType === 'open' ? 'text-slate-300' : 'text-slate-500'}`}>
+                  Open to any company
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSponsorshipType('standalone')}
+                className={`px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left ${
+                  sponsorshipType === 'standalone'
+                    ? 'bg-[#0f1d33] text-white border-[#0f1d33]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                Standalone Scheme
+                <span className={`block text-[10px] font-normal mt-0.5 ${sponsorshipType === 'standalone' ? 'text-slate-300' : 'text-slate-500'}`}>
+                  Single company only
+                </span>
+              </button>
+            </div>
           </div>
+
+          {sponsorshipType === 'standalone' && (
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Sponsoring Corporate Client *</label>
+              <select
+                required
+                value={form.clientPetraID}
+                onChange={(e) => setForm({ ...form, clientPetraID: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+              >
+                <option value="">— Select Corporate Client —</option>
+                {clients.map((c) => {
+                  const id = c.petraID || c.petraId;
+                  return (
+                    <option key={id} value={id}>
+                      {c.name} ({id})
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Scheme Description</label>

@@ -15,6 +15,7 @@ export default function Navbar({ activeTab, setActiveTab, user, onOpenAuth, onLo
     { id: 'clients', label: 'Corporate Clients', icon: Building2 },
     { id: 'customers', label: 'Customers', icon: Users },
     { id: 'schemes', label: 'Pension Schemes', icon: Layers },
+    { id: 'users', label: 'User Accounts', icon: ShieldCheck },
   ];
 
   return (

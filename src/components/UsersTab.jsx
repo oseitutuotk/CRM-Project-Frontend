@@ -25,7 +25,9 @@ export default function UsersTab({
   onRefresh, 
   onAddUser,
   prefilledUserForEnroll,
-  onClearPrefilledUser
+  onClearPrefilledUser,
+  showToast,
+  currentUser
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
@@ -136,6 +138,9 @@ export default function UsersTab({
         schemeId: Number(selectedSchemeId),
       });
       if (res.ok) {
+        if (showToast) {
+          showToast(`User enrolled in scheme successfully.`, 'success');
+        }
         setEnrollModalUser(null);
         if (onClearPrefilledUser) onClearPrefilledUser();
         if (selectedUser?.id === enrollModalUser.id) {
@@ -165,6 +170,13 @@ export default function UsersTab({
 
       if (res.ok) {
         setTxModal((prev) => ({ ...prev, isOpen: false, submitting: false }));
+        if (showToast) {
+          const formatted = parseFloat(txModal.amount).toFixed(2);
+          showToast(
+            `${txModal.type === 'contribution' ? 'Contribution' : 'Redemption'} of GH₵ ${formatted} recorded successfully.`,
+            'success'
+          );
+        }
         if (selectedUser) {
           await loadUserPortfolio(selectedUser);
         }
