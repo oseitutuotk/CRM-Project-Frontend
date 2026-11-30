@@ -18,7 +18,9 @@ import {
   CheckCircle2, 
   Calendar,
   ShieldCheck,
-  Briefcase
+  Briefcase,
+  ArrowRightLeft,
+  Receipt
 } from 'lucide-react';
 import { customersApi, enrollmentsApi, schemesApi } from '../api';
 
@@ -30,6 +32,7 @@ export default function CustomerDetailPage({
   onNavigateToClient, 
   onUpdateCustomer, 
   onDeleteCustomer, 
+  onRefresh,
   currentUser,
   showToast 
 }) {
@@ -37,6 +40,11 @@ export default function CustomerDetailPage({
   const [employments, setEmployments] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [warnings, setWarnings] = useState([]);
+  const [contributions, setContributions] = useState([]);
+  const [redemptions, setRedemptions] = useState([]);
+  const [totalContributed, setTotalContributed] = useState(0);
+  const [totalRedeemed, setTotalRedeemed] = useState(0);
+  const [txFilter, setTxFilter] = useState('ALL'); // 'ALL' | 'CONTRIBUTION' | 'REDEMPTION'
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -67,8 +75,15 @@ export default function CustomerDetailPage({
   // Transaction Modal State (Contribution / Redemption)
   const [txModal, setTxModal] = useState({ open: false, type: 'contribution', enrollment: null });
   const [txAmount, setTxAmount] = useState('');
+  const [txClientPetraId, setTxClientPetraId] = useState('');
   const [txSubmitting, setTxSubmitting] = useState(false);
   const [txError, setTxError] = useState('');
+
+  // Migrate Scheme Modal State
+  const [migrateModal, setMigrateModal] = useState({ open: false, enrollment: null });
+  const [migrateTargetId, setMigrateTargetId] = useState('');
+  const [migrateSubmitting, setMigrateSubmitting] = useState(false);
+  const [migrateError, setMigrateError] = useState('');
 
   const isAdmin = currentUser && (currentUser.role === 1 || currentUser.role === 'Admin');
 
@@ -83,10 +98,12 @@ export default function CustomerDetailPage({
     setLoading(true);
     setError('');
     try {
-      const [custRes, empRes, enrRes] = await Promise.all([
+      const [custRes, empRes, enrRes, contribRes, redempRes] = await Promise.all([
         customersApi.getById(customerId),
         customersApi.getEmployments(customerId),
-        customersApi.getEnrollments(customerId)
+        customersApi.getEnrollments(customerId),
+        customersApi.getContributions(customerId, { pageSize: 100 }),
+        customersApi.getRedemptions(customerId)
       ]);
 
       if (custRes.ok && custRes.data) {
@@ -113,6 +130,22 @@ export default function CustomerDetailPage({
       } else {
         setEnrollments([]);
         setWarnings([]);
+      }
+
+      if (contribRes.ok && contribRes.data) {
+        setContributions(contribRes.data.items || []);
+        setTotalContributed(contribRes.data.totalAmount || 0);
+      } else {
+        setContributions([]);
+        setTotalContributed(0);
+      }
+
+      if (redempRes.ok && redempRes.data) {
+        setRedemptions(redempRes.data.items || []);
+        setTotalRedeemed(redempRes.data.totalAmount || 0);
+      } else {
+        setRedemptions([]);
+        setTotalRedeemed(0);
       }
     } catch (err) {
       setError('An unexpected error occurred while loading contributor data.');
@@ -181,6 +214,7 @@ export default function CustomerDetailPage({
         setNewEmpClientId('');
         setNewEmpStartDate('');
         await loadCustomerData();
+        if (onRefresh) await onRefresh();
       } else {
         setEmpError(res.error || 'Failed to add employer.');
       }
@@ -204,6 +238,7 @@ export default function CustomerDetailPage({
         setEndingEmp(null);
         setEndDateInput('');
         await loadCustomerData();
+        if (onRefresh) await onRefresh();
       } else {
         showToast(res.error || 'Failed to end employment.', 'error');
       }
@@ -229,6 +264,7 @@ export default function CustomerDetailPage({
         setShowEnrollModal(false);
         setSelectedSchemeId('');
         await loadCustomerData();
+        if (onRefresh) await onRefresh();
       } else {
         setEnrollError(res.error || 'Failed to enroll customer in scheme.');
       }
@@ -251,7 +287,11 @@ export default function CustomerDetailPage({
       }
 
       const res = txModal.type === 'contribution'
-        ? await enrollmentsApi.addContribution(txModal.enrollment.id, amt)
+        ? await customersApi.addContribution(customerId, {
+            schemeId: txModal.enrollment.schemeId,
+            amount: amt,
+            clientPetraID: txClientPetraId || null,
+          })
         : await enrollmentsApi.addRedemption(txModal.enrollment.id, amt);
 
       if (res.ok) {
@@ -261,12 +301,47 @@ export default function CustomerDetailPage({
         );
         setTxModal({ open: false, type: 'contribution', enrollment: null });
         setTxAmount('');
+        setTxClientPetraId('');
         await loadCustomerData();
+        if (onRefresh) await onRefresh();
       } else {
         setTxError(res.error || 'Transaction failed.');
       }
     } finally {
       setTxSubmitting(false);
+    }
+  };
+
+  // Handle Migrate Scheme
+  const handleMigrateSubmit = async (e) => {
+    e.preventDefault();
+    if (!migrateModal.enrollment || !migrateTargetId) return;
+    setMigrateError('');
+    setMigrateSubmitting(true);
+    try {
+      const res = await customersApi.migrateScheme(customerId, {
+        sourceSchemeId: migrateModal.enrollment.schemeId,
+        targetSchemeId: Number(migrateTargetId),
+      });
+
+      if (res.ok && res.data) {
+        const transferred = Number(res.data.transferredBalance || 0).toFixed(2);
+        showToast(
+          `Migrated from ${migrateModal.enrollment.schemeName} to ${res.data.schemeName} (GH₵ ${transferred} transferred).`,
+          'success'
+        );
+        if (res.data.warnings && res.data.warnings.length > 0) {
+          showToast(`Warning: ${res.data.warnings.join(' ')}`, 'error');
+        }
+        setMigrateModal({ open: false, enrollment: null });
+        setMigrateTargetId('');
+        await loadCustomerData();
+        if (onRefresh) await onRefresh();
+      } else {
+        setMigrateError(res.error || 'Failed to migrate scheme.');
+      }
+    } finally {
+      setMigrateSubmitting(false);
     }
   };
 
@@ -311,6 +386,47 @@ export default function CustomerDetailPage({
   }
 
   const totalFundBalance = enrollments.reduce((acc, curr) => acc + (Number(curr.balance) || 0), 0);
+
+  // Combined chronological Transaction Log (Contributions + Redemptions)
+  const combinedTransactions = [
+    ...contributions.map((c) => ({
+      key: `c-${c.id}`,
+      type: 'CONTRIBUTION',
+      amount: Number(c.amount) || 0,
+      date: c.contributedAt,
+      schemeName: c.schemeName,
+      schemeCode: c.schemeCode,
+      source: c.source, // 'Employer' | 'Voluntary'
+      clientName: c.clientName,
+      clientPetraID: c.clientPetraID,
+    })),
+    ...redemptions.map((r) => ({
+      key: `r-${r.id}`,
+      type: 'REDEMPTION',
+      amount: Number(r.amount) || 0,
+      date: r.redeemedAt,
+      schemeName: r.schemeName,
+      schemeCode: r.schemeCode,
+      source: 'Redemption',
+      clientName: null,
+      clientPetraID: null,
+    })),
+  ].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const filteredTransactions = combinedTransactions.filter((t) => {
+    if (txFilter === 'CONTRIBUTION') return t.type === 'CONTRIBUTION';
+    if (txFilter === 'REDEMPTION') return t.type === 'REDEMPTION';
+    return true;
+  });
+
+  // Eligible target schemes for migration (excluding current source scheme)
+  const migrateEligibleSchemes = migrateModal.enrollment
+    ? schemes.filter((s) => {
+        if (s.id === migrateModal.enrollment.schemeId) return false;
+        if (!s.clientPetraID) return true;
+        return activeClientIds.includes(s.clientPetraID);
+      })
+    : [];
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
@@ -646,6 +762,7 @@ export default function CustomerDetailPage({
                               onClick={() => {
                                 setTxModal({ open: true, type: 'contribution', enrollment: enr });
                                 setTxAmount('100.00');
+                                setTxClientPetraId('');
                                 setTxError('');
                               }}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-[11px] shadow-2xs"
@@ -658,6 +775,7 @@ export default function CustomerDetailPage({
                               onClick={() => {
                                 setTxModal({ open: true, type: 'redemption', enrollment: enr });
                                 setTxAmount('50.00');
+                                setTxClientPetraId('');
                                 setTxError('');
                               }}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-[11px]"
@@ -666,8 +784,160 @@ export default function CustomerDetailPage({
                               <ArrowUpRight className="w-3 h-3 text-slate-500" />
                               Redeem
                             </button>
+                            <button
+                              onClick={() => {
+                                const eligible = schemes.filter((s) => {
+                                  if (s.id === enr.schemeId) return false;
+                                  if (!s.clientPetraID) return true;
+                                  return activeClientIds.includes(s.clientPetraID);
+                                });
+                                setMigrateTargetId(eligible.length > 0 ? eligible[0].id.toString() : '');
+                                setMigrateError('');
+                                setMigrateModal({ open: true, enrollment: enr });
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-amber-900 font-bold text-[11px]"
+                              title="Migrate to Another Scheme"
+                            >
+                              <ArrowRightLeft className="w-3 h-3 text-[#c59b27]" />
+                              Migrate
+                            </button>
                           </div>
                         )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Combined Chronological Transaction History Log */}
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
+              <Receipt className="w-4 h-4 text-[#c59b27]" />
+              Contribution & Redemption Log ({combinedTransactions.length})
+            </h3>
+            <p className="text-xs text-slate-500">
+              Complete chronological ledger of all contributions and redemptions across this contributor's schemes
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-3 text-[11px] bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+              <span className="text-slate-500">
+                Total Contributed:{' '}
+                <strong className="font-mono text-emerald-700">
+                  GH₵ {Number(totalContributed).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </strong>
+              </span>
+              <span className="text-slate-300">|</span>
+              <span className="text-slate-500">
+                Total Redeemed:{' '}
+                <strong className="font-mono text-rose-700">
+                  GH₵ {Number(totalRedeemed).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </strong>
+              </span>
+            </div>
+
+            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] font-bold">
+              <button
+                onClick={() => setTxFilter('ALL')}
+                className={`px-2.5 py-1 rounded-md transition-all ${
+                  txFilter === 'ALL' ? 'bg-[#0f1d33] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                All ({combinedTransactions.length})
+              </button>
+              <button
+                onClick={() => setTxFilter('CONTRIBUTION')}
+                className={`px-2.5 py-1 rounded-md transition-all ${
+                  txFilter === 'CONTRIBUTION' ? 'bg-[#0f1d33] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Contributions ({contributions.length})
+              </button>
+              <button
+                onClick={() => setTxFilter('REDEMPTION')}
+                className={`px-2.5 py-1 rounded-md transition-all ${
+                  txFilter === 'REDEMPTION' ? 'bg-[#0f1d33] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Redemptions ({redemptions.length})
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {filteredTransactions.length === 0 ? (
+          <div className="py-12 text-center text-xs text-slate-400">
+            No transactions recorded yet for this contributor.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-600">
+              <thead className="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th className="py-3 px-6">Type</th>
+                  <th className="py-3 px-6">Scheme</th>
+                  <th className="py-3 px-6">Source / Payer</th>
+                  <th className="py-3 px-6">Amount</th>
+                  <th className="py-3 px-6 text-right">Date & Time</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredTransactions.map((tx) => {
+                  const isContribution = tx.type === 'CONTRIBUTION';
+                  return (
+                    <tr key={tx.key} className="hover:bg-slate-50 transition-colors">
+                      <td className="py-3 px-6">
+                        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                          isContribution
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border-rose-200'
+                        }`}>
+                          {isContribution ? (
+                            <ArrowDownLeft className="w-3 h-3" />
+                          ) : (
+                            <ArrowUpRight className="w-3 h-3" />
+                          )}
+                          {isContribution ? 'Contribution' : 'Redemption'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-6">
+                        <div className="font-bold text-[#0f1d33]">{tx.schemeName}</div>
+                        <div className="text-[11px] font-mono text-slate-400">{tx.schemeCode}</div>
+                      </td>
+                      <td className="py-3 px-6">
+                        {isContribution ? (
+                          tx.source === 'Employer' ? (
+                            <div>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                                Employer
+                              </span>
+                              <span className="ml-1.5 text-xs font-semibold text-slate-700">
+                                {tx.clientName || tx.clientPetraID}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                              Voluntary (Self)
+                            </span>
+                          )
+                        ) : (
+                          <span className="text-slate-400 text-[11px]">Benefit / Withdrawal</span>
+                        )}
+                      </td>
+                      <td className={`py-3 px-6 font-mono font-bold text-sm ${
+                        isContribution ? 'text-emerald-700' : 'text-rose-700'
+                      }`}>
+                        {isContribution ? '+' : '-'} GH₵ {tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                      <td className="py-3 px-6 text-right text-slate-500">
+                        {tx.date ? new Date(tx.date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
                       </td>
                     </tr>
                   );
@@ -935,6 +1205,26 @@ export default function CustomerDetailPage({
                 </div>
               </div>
 
+              {txModal.type === 'contribution' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Contribution Source / Payer
+                  </label>
+                  <select
+                    value={txClientPetraId}
+                    onChange={(e) => setTxClientPetraId(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  >
+                    <option value="">Voluntary Contribution (Paid by Contributor)</option>
+                    {activeClientIds.map((cid) => (
+                      <option key={cid} value={cid}>
+                        Employer Contribution — {clientMap.get(cid) || cid} ({cid})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Amount in Ghana Cedis (GH₵) *
@@ -968,6 +1258,98 @@ export default function CustomerDetailPage({
                   className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {txSubmitting ? 'Posting...' : txModal.type === 'contribution' ? 'Post Contribution' : 'Post Redemption'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Migrate Scheme Modal */}
+      {migrateModal.open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-slideUp">
+            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
+                <ArrowRightLeft className="w-4 h-4 text-[#c59b27]" />
+                Migrate Contributor to Another Scheme
+              </h3>
+              <button 
+                onClick={() => setMigrateModal({ open: false, enrollment: null })}
+                className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleMigrateSubmit} className="p-6 space-y-4">
+              {migrateError && (
+                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+                  {migrateError}
+                </div>
+              )}
+
+              <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Current (Source) Scheme:</span>
+                  <span className="font-bold text-slate-900">
+                    {migrateModal.enrollment?.schemeName} ({migrateModal.enrollment?.schemeCode})
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Balance to Transfer:</span>
+                  <span className="font-mono font-bold text-[#0f1d33]">
+                    GH₵ {(Number(migrateModal.enrollment?.balance) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Target Destination Scheme *</label>
+                {migrateEligibleSchemes.length === 0 ? (
+                  <p className="text-xs text-amber-700 bg-amber-50 p-3 rounded-lg border border-amber-200">
+                    No eligible target schemes available. Ensure the destination scheme is either an Open Master Trust or a Standalone scheme for an active employer of this contributor.
+                  </p>
+                ) : (
+                  <select
+                    value={migrateTargetId}
+                    onChange={(e) => setMigrateTargetId(e.target.value)}
+                    required
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  >
+                    {migrateEligibleSchemes.map((s) => {
+                      const tierLabel = s.tier === 0 ? 'Tier 2 (Occupational)' : 'Tier 3 (Voluntary)';
+                      const typeLabel = s.clientPetraID
+                        ? `Standalone (${clientMap.get(s.clientPetraID) || s.clientPetraID})`
+                        : 'Open Master Trust';
+                      return (
+                        <option key={s.id} value={s.id}>
+                          {s.name} ({s.code}) — {tierLabel} · {typeLabel}
+                        </option>
+                      );
+                    })}
+                  </select>
+                )}
+              </div>
+
+              <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
+                <strong>Full Transfer &amp; History Preservation:</strong> All funds (GH₵ {(Number(migrateModal.enrollment?.balance) || 0).toFixed(2)}) and past contribution/redemption records will be moved to the destination scheme, and the old scheme enrollment will be closed.
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setMigrateModal({ open: false, enrollment: null })}
+                  className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={migrateSubmitting || migrateEligibleSchemes.length === 0}
+                  className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
+                >
+                  {migrateSubmitting ? 'Migrating...' : 'Confirm Migration'}
                 </button>
               </div>
             </form>
