@@ -17,11 +17,13 @@ import {
   ShieldCheck,
   UserPlus,
   ArrowRight,
+  ArrowUpRight,
   ExternalLink,
   Layers,
   Coins
 } from 'lucide-react';
 import { customersApi, schemesApi } from '../api';
+import RedemptionModal from './RedemptionModal';
 
 export default function CustomersTab({ 
   customers = [], 
@@ -59,6 +61,8 @@ export default function CustomersTab({
   const [quickSchemeId, setQuickSchemeId] = useState('');
   const [quickEnrollSubmitting, setQuickEnrollSubmitting] = useState(false);
   const [quickEnrollError, setQuickEnrollError] = useState('');
+
+  const [showRedemptionModal, setShowRedemptionModal] = useState(false);
 
   const isAdmin = currentUser && (currentUser.role === 1 || currentUser.role === 'Admin');
 
@@ -168,6 +172,15 @@ export default function CustomersTab({
     } finally {
       setQuickEnrollSubmitting(false);
     }
+  };
+
+  const handleRedemptionSaved = (savedCustomerId) => {
+    setShowRedemptionModal(false);
+    showToast?.('Redemption recorded.', 'success', {
+      label: 'View Profile',
+      onClick: () => onSelectCustomer(savedCustomerId),
+    });
+    onRefresh();
   };
 
   return (
@@ -331,6 +344,17 @@ export default function CustomersTab({
           </table>
         </div>
       </div>
+
+      {isAdmin && showRedemptionModal && (
+        <RedemptionModal
+          customers={customers}
+          onSaved={handleRedemptionSaved}
+          onClose={(mayHaveSaved) => {
+            setShowRedemptionModal(false);
+            if (mayHaveSaved) onRefresh();
+          }}
+        />
+      )}
 
       {/* Register Customer Modal (with optional immediate scheme enrollment) */}
       {showCreateModal && (

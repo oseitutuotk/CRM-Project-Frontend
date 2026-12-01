@@ -23,13 +23,17 @@ import {
   Receipt
 } from 'lucide-react';
 import { customersApi, enrollmentsApi, schemesApi } from '../api';
+import RedemptionModal from './RedemptionModal';
 
 export default function CustomerDetailPage({ 
   customerId, 
+  customers = [], 
   clients = [], 
   schemes = [], 
   onBack, 
   onNavigateToClient, 
+  onNavigateToCustomer, 
+  onRefresh, 
   onUpdateCustomer, 
   onDeleteCustomer, 
   onRefresh,
@@ -72,8 +76,8 @@ export default function CustomerDetailPage({
   const [enrollSubmitting, setEnrollSubmitting] = useState(false);
   const [enrollError, setEnrollError] = useState('');
 
-  // Transaction Modal State (Contribution / Redemption)
-  const [txModal, setTxModal] = useState({ open: false, type: 'contribution', enrollment: null });
+  // Contribution Modal State
+  const [txModal, setTxModal] = useState({ open: false, enrollment: null });
   const [txAmount, setTxAmount] = useState('');
   const [txClientPetraId, setTxClientPetraId] = useState('');
   const [txSubmitting, setTxSubmitting] = useState(false);
@@ -273,7 +277,7 @@ export default function CustomerDetailPage({
     }
   };
 
-  // Handle Transaction Submit (Contribution / Redemption)
+  // Handle Contribution Submit
   const handleTxSubmit = async (e) => {
     e.preventDefault();
     if (!txModal.enrollment || !txAmount) return;
@@ -296,10 +300,10 @@ export default function CustomerDetailPage({
 
       if (res.ok) {
         showToast(
-          `${txModal.type === 'contribution' ? 'Contribution' : 'Redemption'} of GH₵ ${amt.toFixed(2)} recorded for ${customer.name}.`,
+          `Contribution of GH₵ ${amt.toFixed(2)} recorded for ${customer.name}.`,
           'success'
         );
-        setTxModal({ open: false, type: 'contribution', enrollment: null });
+        setTxModal({ open: false, enrollment: null });
         setTxAmount('');
         setTxClientPetraId('');
         await loadCustomerData();
@@ -760,7 +764,7 @@ export default function CustomerDetailPage({
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => {
-                                setTxModal({ open: true, type: 'contribution', enrollment: enr });
+                                setTxModal({ open: true, enrollment: enr });
                                 setTxAmount('100.00');
                                 setTxClientPetraId('');
                                 setTxError('');
@@ -1168,7 +1172,23 @@ export default function CustomerDetailPage({
         </div>
       )}
 
-      {/* Transaction Modal (Contribution or Redemption) */}
+      {isAdmin && redeemingEnrollment && (
+        <RedemptionModal
+          customers={customers}
+          initialCustomer={customer}
+          initialEnrollmentId={redeemingEnrollment.id}
+          onSaved={handleRedemptionSaved}
+          onClose={(mayHaveSaved) => {
+            setRedeemingEnrollment(null);
+            if (mayHaveSaved) {
+              onRefresh();
+              loadCustomerData();
+            }
+          }}
+        />
+      )}
+
+      {/* Contribution Modal */}
       {txModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-slideUp">
@@ -1178,7 +1198,7 @@ export default function CustomerDetailPage({
                 {txModal.type === 'contribution' ? 'Record Scheme Contribution' : 'Record Scheme Redemption'}
               </h3>
               <button 
-                onClick={() => setTxModal({ open: false, type: 'contribution', enrollment: null })}
+                onClick={() => setTxModal({ open: false, enrollment: null })}
                 className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors"
               >
                 ✕
@@ -1247,7 +1267,7 @@ export default function CustomerDetailPage({
               <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setTxModal({ open: false, type: 'contribution', enrollment: null })}
+                  onClick={() => setTxModal({ open: false, enrollment: null })}
                   className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel

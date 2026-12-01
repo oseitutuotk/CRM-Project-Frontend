@@ -533,11 +533,15 @@ export default function App() {
 
         {activeTab === 'customer-detail' && (
           <CustomerDetailPage
+            key={selectedCustomerId} // start fresh for each customer, so old data never shows
             customerId={selectedCustomerId}
+            customers={customers}
             clients={clients}
             schemes={schemes}
             onBack={() => setActiveTab('customers')}
             onNavigateToClient={handleSelectClient}
+            onNavigateToCustomer={handleSelectCustomer}
+            onRefresh={fetchData}
             onUpdateCustomer={handleUpdateCustomer}
             onDeleteCustomer={handleDeleteCustomer}
             onRefresh={fetchData}
