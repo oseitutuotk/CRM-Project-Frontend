@@ -1,9 +1,8 @@
-// Native Fetch API client for Petra Trust Pension CRM
+// Native Fetch API client for MicroPhoenix CRM
 
-// Allow dynamic API base URL so user can toggle between Dev Tunnel, local proxy, or localhost
 export const getApiBaseUrl = () => {
   const custom = localStorage.getItem('microphoenix_api_url');
-  if (custom && custom.includes('devtunnels.ms')) {
+  if (custom && (custom.includes('devtunnels.ms') || custom.includes('http://') || custom.includes('https://'))) {
     localStorage.removeItem('microphoenix_api_url');
     return '';
   }
@@ -69,6 +68,7 @@ async function request(path, { signal, timeoutMs, ...options } = {}) {
 
   try {
     const response = await fetch(url, {
+      cache: 'no-store',
       ...options,
       headers,
       signal: controller.signal,
@@ -89,6 +89,11 @@ async function request(path, { signal, timeoutMs, ...options } = {}) {
     }
 
     if (!response.ok) {
+      if (response.status === 401 && token && !path.includes('/auth/login')) {
+        setAuthSession(null);
+        window.dispatchEvent(new CustomEvent('microphoenix:unauthorized'));
+      }
+
       let errorMessage = 'Request failed';
       if (responseData && typeof responseData === 'object') {
         errorMessage = responseData.message || responseData.title || JSON.stringify(responseData);
@@ -113,7 +118,7 @@ async function request(path, { signal, timeoutMs, ...options } = {}) {
     return {
       ok: false,
       status: 0,
-      error: `Unable to connect to the pension trustee service. Please verify network connectivity and try again.`,
+      error: `Unable to connect to MicroPhoenix service. Please verify connectivity and try again.`,
       data: null,
       message: null,
       reason,
@@ -191,7 +196,7 @@ export const customersApi = {
         phone,
         email,
         address: address || '',
-        clientPetraID,
+        clientPetraID: clientPetraID || null,
       }),
     });
   },
@@ -235,6 +240,37 @@ export const customersApi = {
       method: 'POST',
       body: JSON.stringify({
         schemeId: Number(schemeId),
+      }),
+    });
+  },
+  addContribution: async (petraId, { schemeId, amount, clientPetraID }) => {
+    return request(`/api/customers/${encodeURIComponent(petraId)}/contributions`, {
+      method: 'POST',
+      body: JSON.stringify({
+        schemeId: Number(schemeId),
+        amount: Number(amount),
+        clientPetraID: clientPetraID || null,
+      }),
+    });
+  },
+  getContributions: async (petraId, { page = 1, pageSize = 50, schemeId, source } = {}) => {
+    const params = new URLSearchParams();
+    params.set('page', page);
+    params.set('pageSize', pageSize);
+    if (schemeId) params.set('schemeId', schemeId);
+    if (source) params.set('source', source);
+    return request(`/api/customers/${encodeURIComponent(petraId)}/contributions?${params.toString()}`);
+  },
+  getRedemptions: async (petraId, { schemeId } = {}) => {
+    const query = schemeId ? `?schemeId=${encodeURIComponent(schemeId)}` : '';
+    return request(`/api/customers/${encodeURIComponent(petraId)}/redemptions${query}`);
+  },
+  migrateScheme: async (petraId, { sourceSchemeId, targetSchemeId }) => {
+    return request(`/api/customers/${encodeURIComponent(petraId)}/migrate`, {
+      method: 'POST',
+      body: JSON.stringify({
+        sourceSchemeId: Number(sourceSchemeId),
+        targetSchemeId: Number(targetSchemeId),
       }),
     });
   },

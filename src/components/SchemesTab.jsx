@@ -32,6 +32,7 @@ export default function SchemesTab({
   const [deletingSchemeId, setDeletingSchemeId] = useState(null);
 
   // New Scheme Form
+  const [sponsorshipType, setSponsorshipType] = useState('open');
   const [newScheme, setNewScheme] = useState({
     name: '',
     code: '',
@@ -77,15 +78,20 @@ export default function SchemesTab({
   const handleCreateScheme = async (e) => {
     e.preventDefault();
     setCreateError('');
+    if (sponsorshipType === 'standalone' && !newScheme.clientPetraID) {
+      setCreateError('Please select the corporate client this standalone scheme belongs to.');
+      return;
+    }
     setCreateSubmitting(true);
     try {
       const payload = {
         ...newScheme,
-        clientPetraID: newScheme.clientPetraID ? newScheme.clientPetraID : null,
+        clientPetraID: sponsorshipType === 'standalone' ? newScheme.clientPetraID : null,
       };
       const res = await onCreateScheme(payload);
       if (res.ok) {
         setShowCreateModal(false);
+        setSponsorshipType('open');
         setNewScheme({ name: '', code: '', description: '', tier: 0, clientPetraID: '' });
         onRefresh();
       } else {
@@ -147,8 +153,8 @@ export default function SchemesTab({
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Product Catalog</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0f1d33] flex items-center gap-2 tracking-tight">
-            <Layers className="w-6 h-6 text-[#c59b27]" />
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#183766] flex items-center gap-2 tracking-tight">
+            <Layers className="w-6 h-6 text-[#183766]" />
             Pension Schemes & Unit Pricing
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -159,9 +165,9 @@ export default function SchemesTab({
         {isAdmin && (
           <button
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
           >
-            <Plus className="w-3.5 h-3.5 text-[#c59b27]" />
+            <Plus className="w-3.5 h-3.5 text-white" />
             Create Scheme
           </button>
         )}
@@ -173,7 +179,7 @@ export default function SchemesTab({
           onClick={() => setFilterType('ALL')}
           className={`px-3 py-1.5 rounded-lg transition-all ${
             filterType === 'ALL'
-              ? 'bg-[#0f1d33] text-white font-bold'
+              ? 'bg-[#183766] text-white font-bold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -183,7 +189,7 @@ export default function SchemesTab({
           onClick={() => setFilterType('OPEN')}
           className={`px-3 py-1.5 rounded-lg transition-all ${
             filterType === 'OPEN'
-              ? 'bg-[#0f1d33] text-white font-bold'
+              ? 'bg-[#183766] text-white font-bold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -193,7 +199,7 @@ export default function SchemesTab({
           onClick={() => setFilterType('STANDALONE')}
           className={`px-3 py-1.5 rounded-lg transition-all ${
             filterType === 'STANDALONE'
-              ? 'bg-[#0f1d33] text-white font-bold'
+              ? 'bg-[#183766] text-white font-bold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
@@ -212,7 +218,7 @@ export default function SchemesTab({
           {isAdmin && (
             <button
               onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2 bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold rounded-lg shadow-xs hover:shadow-sm transition-all"
+              className="px-4 py-2 bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold rounded-lg shadow-xs hover:shadow-sm transition-all"
             >
               Create Scheme
             </button>
@@ -228,18 +234,18 @@ export default function SchemesTab({
             return (
               <div
                 key={scheme.id}
-                className="bg-white rounded-xl border border-slate-200/90 hover:border-[#c59b27]/60 p-5 flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all duration-200 group relative"
+                className="bg-white rounded-xl border border-slate-200/90 hover:border-[#183766]/60 p-5 flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all duration-200 group relative"
               >
                 <div>
                   {/* Card Title & Icon Header */}
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#fbf7ec] border border-[#ecdab1] flex items-center justify-center text-[#c59b27] group-hover:scale-105 transition-transform">
+                    <div className="w-8 h-8 rounded-lg bg-[#eef2f7] border border-[#d1d5db] flex items-center justify-center text-[#183766] group-hover:scale-105 transition-transform">
                       <Layers className="w-4 h-4" />
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap justify-end">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                         isTier2 
-                          ? 'bg-blue-50 text-blue-700 border-blue-200' 
+                          ? 'bg-[#eef2f7] text-[#183766] border-slate-200' 
                           : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       }`}>
                         {isTier2 ? 'Tier 2 (Occupational)' : 'Tier 3 (Voluntary)'}
@@ -254,7 +260,7 @@ export default function SchemesTab({
                   <div className="mb-2">
                     {isStandalone ? (
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">
-                        <Building2 className="w-3 h-3 text-purple-600" />
+                        <Building2 className="w-3 h-3 text-[#183766]" />
                         Standalone: {sponsorName || scheme.clientPetraID}
                       </span>
                     ) : (
@@ -264,7 +270,7 @@ export default function SchemesTab({
                     )}
                   </div>
 
-                  <h3 className="text-sm font-bold text-[#0f1d33] mb-1.5">
+                  <h3 className="text-sm font-bold text-[#183766] mb-1.5">
                     {scheme.name}
                   </h3>
                   <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
@@ -277,9 +283,9 @@ export default function SchemesTab({
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleOpenNavModal(scheme)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-bold bg-slate-100 hover:bg-[#0f1d33] text-slate-800 hover:text-white transition-all duration-150 active:scale-95 shadow-2xs"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-bold bg-slate-100 hover:bg-[#183766] text-slate-800 hover:text-white transition-all duration-150 active:scale-95 shadow-2xs"
                     >
-                      <TrendingUp className="w-3.5 h-3.5 text-[#c59b27]" />
+                      <TrendingUp className="w-3.5 h-3.5 text-[#183766]" />
                       NAV History
                     </button>
                     {isAdmin && (
@@ -306,10 +312,10 @@ export default function SchemesTab({
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-lg w-full border border-slate-200 max-h-[90vh] overflow-y-auto shadow-xl animate-fadeIn">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#c59b27] block mb-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#183766] block mb-0.5">
                   Net Asset Value Tracking
                 </span>
-                <h3 className="text-base font-bold text-[#0f1d33]">{selectedSchemeForNav.name}</h3>
+                <h3 className="text-base font-bold text-[#183766]">{selectedSchemeForNav.name}</h3>
                 <p className="text-[11px] text-slate-400 font-mono mt-0.5">Code: {selectedSchemeForNav.code}</p>
               </div>
               <button
@@ -324,7 +330,7 @@ export default function SchemesTab({
             {isAdmin && (
               <div className="my-4 p-3.5 rounded-lg bg-slate-50 border border-slate-200">
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-[#c59b27]" />
+                  <TrendingUp className="w-3.5 h-3.5 text-[#183766]" />
                   Record Daily Valuation Rate
                 </h4>
 
@@ -346,13 +352,13 @@ export default function SchemesTab({
                       placeholder="1.2500"
                       value={newNavPrice}
                       onChange={(e) => setNewNavPrice(e.target.value)}
-                      className="w-full pl-11 pr-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                      className="w-full pl-11 pr-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={navSubmitting}
-                    className="px-3.5 py-1.5 bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold rounded shadow-xs active:scale-95 transition-all disabled:opacity-50"
+                    className="px-3.5 py-1.5 bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold rounded shadow-xs active:scale-95 transition-all disabled:opacity-50"
                   >
                     {navSubmitting ? 'Posting...' : 'Update NAV'}
                   </button>
@@ -409,8 +415,8 @@ export default function SchemesTab({
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-xl animate-fadeIn">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-bold text-[#0f1d33] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-base font-bold text-[#183766] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#183766]" />
                 Create Pension Scheme
               </h3>
               <button
@@ -436,10 +442,10 @@ export default function SchemesTab({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Petra Master Trust Scheme"
+                  placeholder="e.g. MicroPhoenix Master Trust"
                   value={newScheme.name}
                   onChange={(e) => setNewScheme({ ...newScheme, name: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -454,7 +460,7 @@ export default function SchemesTab({
                     placeholder="e.g. PTR-T2-01"
                     value={newScheme.code}
                     onChange={(e) => setNewScheme({ ...newScheme, code: e.target.value })}
-                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs uppercase font-mono focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs uppercase font-mono focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   />
                 </div>
                 <div>
@@ -464,7 +470,7 @@ export default function SchemesTab({
                   <select
                     value={newScheme.tier}
                     onChange={(e) => setNewScheme({ ...newScheme, tier: Number(e.target.value) })}
-                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   >
                     <option value={0}>Tier 2 (Occupational)</option>
                     <option value={1}>Tier 3 (Voluntary)</option>
@@ -472,30 +478,72 @@ export default function SchemesTab({
                 </div>
               </div>
 
-              {/* Standalone Corporate Client Selection */}
+              {/* Two-step Classification & Standalone Corporate Client Selection */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Classification / Sponsorship
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Classification / Sponsorship *
                 </label>
-                <select
-                  value={newScheme.clientPetraID || ''}
-                  onChange={(e) => setNewScheme({ ...newScheme, clientPetraID: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
-                >
-                  <option value="">Open Master Trust (Available to any employer's workers)</option>
-                  {clients.map((c) => {
-                    const id = c.petraID || c.petraId;
-                    return (
-                      <option key={id} value={id}>
-                        Standalone Scheme for {c.name} ({id})
-                      </option>
-                    );
-                  })}
-                </select>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Standalone schemes are restricted strictly to active employees of that designated employer.
-                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSponsorshipType('open');
+                      setNewScheme({ ...newScheme, clientPetraID: '' });
+                    }}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left ${
+                      sponsorshipType === 'open'
+                        ? 'bg-[#183766] text-white border-[#183766]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Open Master Trust
+                    <span className={`block text-[10px] font-normal mt-0.5 ${sponsorshipType === 'open' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      Open to any company
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSponsorshipType('standalone')}
+                    className={`px-3 py-2 rounded-lg text-xs font-bold border transition-all text-left ${
+                      sponsorshipType === 'standalone'
+                        ? 'bg-[#183766] text-white border-[#183766]'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Standalone Scheme
+                    <span className={`block text-[10px] font-normal mt-0.5 ${sponsorshipType === 'standalone' ? 'text-slate-300' : 'text-slate-500'}`}>
+                      Single company only
+                    </span>
+                  </button>
+                </div>
               </div>
+
+              {sponsorshipType === 'standalone' && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Sponsoring Corporate Client *
+                  </label>
+                  <select
+                    required
+                    value={newScheme.clientPetraID || ''}
+                    onChange={(e) => setNewScheme({ ...newScheme, clientPetraID: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
+                  >
+                    <option value="">— Select Corporate Client —</option>
+                    {clients.map((c) => {
+                      const id = c.petraID || c.petraId;
+                      return (
+                        <option key={id} value={id}>
+                          {c.name} ({id})
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Standalone schemes are restricted strictly to active employees of the selected employer.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -506,7 +554,7 @@ export default function SchemesTab({
                   placeholder="Eligibility criteria, asset mandate, and trustee terms..."
                   value={newScheme.description}
                   onChange={(e) => setNewScheme({ ...newScheme, description: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -521,7 +569,7 @@ export default function SchemesTab({
                 <button
                   type="submit"
                   disabled={createSubmitting}
-                  className="px-4 py-1.5 bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold rounded shadow-xs active:scale-95 transition-all disabled:opacity-50"
+                  className="px-4 py-1.5 bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold rounded shadow-xs active:scale-95 transition-all disabled:opacity-50"
                 >
                   {createSubmitting ? 'Creating...' : 'Create Scheme'}
                 </button>

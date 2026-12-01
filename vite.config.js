@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const rawTarget = env.VITE_BACKEND_URL || 'https://localhost:7293';
+  const rawTarget = env.VITE_BACKEND_URL || 'http://localhost:5173';
   const backendTarget = rawTarget.trim().replace(/\/$/, '');
 
   return {

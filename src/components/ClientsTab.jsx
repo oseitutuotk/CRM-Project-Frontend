@@ -155,8 +155,8 @@ export default function ClientsTab({
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Corporate Directory</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0f1d33] flex items-center gap-2 tracking-tight">
-            <Building2 className="w-6 h-6 text-[#c59b27]" />
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#183766] flex items-center gap-2 tracking-tight">
+            <Building2 className="w-6 h-6 text-[#183766]" />
             Corporate Clients (Employers)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -166,9 +166,9 @@ export default function ClientsTab({
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white font-bold text-xs shadow-xs hover:shadow-md active:scale-95 transition-all duration-150"
         >
-          <Plus className="w-3.5 h-3.5 text-[#c59b27]" />
+          <Plus className="w-3.5 h-3.5 text-white" />
           Register Corporate Client
         </button>
       </div>
@@ -178,10 +178,10 @@ export default function ClientsTab({
         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
         <input
           type="text"
-          placeholder="Search by company name, Petra ID (e.g. CO00000001), corporate email, or contact person..."
+          placeholder="Search by company name, Employer ID (e.g. CO00000001), corporate email, or contact person..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33] transition-all"
+          className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766] transition-all"
         />
       </div>
 
@@ -191,12 +191,12 @@ export default function ClientsTab({
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3.5 px-6">Petra ID</th>
-                <th className="py-3.5 px-6">Company / Employer Name</th>
-                <th className="py-3.5 px-6">Phone Number</th>
-                <th className="py-3.5 px-6">Corporate Email</th>
-                <th className="py-3.5 px-6">Company Contact</th>
-                <th className="py-3.5 px-6 text-right">Actions</th>
+                <th className="py-3.5 px-5">Employer ID</th>
+                <th className="py-3.5 px-5">Company / Employer Name</th>
+                <th className="py-3.5 px-5">Phone Number</th>
+                <th className="py-3.5 px-5">Corporate Email</th>
+                <th className="py-3.5 px-5">Company Contact</th>
+                <th className="py-3.5 px-5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -213,49 +213,41 @@ export default function ClientsTab({
                     <tr 
                       key={petraId}
                       onClick={() => onSelectClient ? onSelectClient(petraId) : handleOpenClientDetails(client)}
-                      className="hover:bg-slate-50/90 transition-colors duration-150 cursor-pointer group"
+                      className="hover:bg-[#eef2f7]/60 transition-colors duration-150 cursor-pointer group"
                     >
-                      <td className="py-3.5 px-6">
-                        <span className="font-mono font-bold text-xs text-[#0f1d33] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 group-hover:border-[#c59b27]/60 group-hover:bg-[#fbf7ec] group-hover:text-[#937119] transition-colors">
+                      <td className="py-3.5 px-5">
+                        <span className="font-mono font-semibold text-xs text-blue-600 group-hover:text-blue-800 underline underline-offset-2 transition-colors">
                           {petraId}
                         </span>
                       </td>
-                      <td className="py-3.5 px-6">
-                        <div className="font-bold text-slate-900 group-hover:text-[#0f1d33] text-xs">
+                      <td className="py-3.5 px-5">
+                        <div className="font-semibold text-slate-900 group-hover:text-[#183766] text-xs transition-colors">
                           {client.name}
                         </div>
                       </td>
-                      <td className="py-3.5 px-6 text-slate-700">
+                      <td className="py-3.5 px-5 text-slate-700">
                         <div className="flex items-center gap-1.5">
                           <Phone className="w-3.5 h-3.5 text-slate-400" />
                           <span>{client.phone}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 px-6 text-slate-700">
+                      <td className="py-3.5 px-5 text-slate-700">
                         <div className="flex items-center gap-1.5">
                           <Mail className="w-3.5 h-3.5 text-slate-400" />
                           <span>{client.email}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 px-6 text-slate-700">
+                      <td className="py-3.5 px-5 text-slate-700">
                         <div className="flex items-center gap-1.5">
                           <UserCheck className="w-3.5 h-3.5 text-slate-400" />
                           <span>{client.companyContact}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 px-6 text-right space-x-1.5" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={() => onSelectClient ? onSelectClient(petraId) : handleOpenClientDetails(client)}
-                          title="View Dossier"
-                          className="px-2.5 py-1.5 rounded-md text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white transition-all active:scale-95 inline-flex items-center gap-1"
-                        >
-                          Dossier
-                          <ArrowRight className="w-3 h-3 text-[#c59b27]" />
-                        </button>
+                      <td className="py-3.5 px-5 text-right space-x-1" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => handleStartEdit(client)}
                           title="Edit Client"
-                          className="p-1.5 rounded-md text-slate-600 hover:text-[#0f1d33] hover:bg-slate-100 transition-colors"
+                          className="p-1.5 rounded-md text-slate-600 hover:text-[#183766] hover:bg-white transition-colors"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -283,14 +275,14 @@ export default function ClientsTab({
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-xl w-full border border-slate-200 max-h-[90vh] overflow-y-auto shadow-xl animate-fadeIn">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#c59b27] block mb-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#183766] block mb-0.5">
                   Corporate Client Profile
                 </span>
-                <h3 className="text-lg font-bold text-[#0f1d33]">
+                <h3 className="text-lg font-bold text-[#183766]">
                   {selectedClient.name}
                 </h3>
                 <p className="text-[11px] text-slate-400 font-mono mt-0.5">
-                  Petra ID: {selectedClient.petraID || selectedClient.petraId}
+                  Client ID: {selectedClient.petraID || selectedClient.petraId}
                 </p>
               </div>
               <button
@@ -328,7 +320,7 @@ export default function ClientsTab({
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    <Users className="w-4 h-4 text-[#c59b27]" />
+                    <Users className="w-4 h-4 text-[#183766]" />
                     Registered Employees ({clientCustomers.length})
                   </h4>
                   <button
@@ -337,7 +329,7 @@ export default function ClientsTab({
                       setSelectedClient(null);
                       onNavigateToCustomerWithClient(cid);
                     }}
-                    className="text-xs font-bold text-[#c59b27] hover:text-[#937119] flex items-center gap-1 hover:underline"
+                    className="text-xs font-bold text-[#183766] hover:text-[#183766] flex items-center gap-1 hover:underline"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Employee
                   </button>
@@ -354,7 +346,7 @@ export default function ClientsTab({
                         setSelectedClient(null);
                         onNavigateToCustomerWithClient(cid);
                       }}
-                      className="px-3.5 py-1.5 text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white rounded-lg shadow-2xs transition-all active:scale-95"
+                      className="px-3.5 py-1.5 text-xs font-bold bg-[#183766] hover:bg-[#122a4e] text-white rounded-lg shadow-2xs transition-all active:scale-95"
                     >
                       Add First Employee
                     </button>
@@ -382,7 +374,7 @@ export default function ClientsTab({
             <div className="pt-3 border-t border-slate-100 flex justify-between items-center">
               <button
                 onClick={() => handleStartEdit(selectedClient)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#0f1d33] hover:bg-slate-100 rounded flex items-center gap-1"
+                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#183766] hover:bg-slate-100 rounded flex items-center gap-1"
               >
                 <Edit3 className="w-3.5 h-3.5" /> Edit Information
               </button>
@@ -402,8 +394,8 @@ export default function ClientsTab({
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-xl animate-fadeIn">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-bold text-[#0f1d33] flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-base font-bold text-[#183766] flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-[#183766]" />
                 Register Corporate Client (Employer)
               </h3>
               <button
@@ -432,7 +424,7 @@ export default function ClientsTab({
                   placeholder="e.g. Acme Ghana Ltd"
                   value={newClient.name}
                   onChange={(e) => setNewClient({ ...newClient, name: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -446,7 +438,7 @@ export default function ClientsTab({
                   placeholder="+233 30 200 0000"
                   value={newClient.phone}
                   onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -460,7 +452,7 @@ export default function ClientsTab({
                   placeholder="info@acme.example.com"
                   value={newClient.email}
                   onChange={(e) => setNewClient({ ...newClient, email: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -474,7 +466,7 @@ export default function ClientsTab({
                   placeholder="e.g. hr@acme.example.com or Jane Doe (HR Director)"
                   value={newClient.companyContact}
                   onChange={(e) => setNewClient({ ...newClient, companyContact: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -489,7 +481,7 @@ export default function ClientsTab({
                 <button
                   type="submit"
                   disabled={createSubmitting}
-                  className="px-4 py-1.5 text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white rounded shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold bg-[#183766] hover:bg-[#122a4e] text-white rounded shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
                 >
                   {createSubmitting ? 'Registering...' : 'Register Client'}
                 </button>
@@ -504,8 +496,8 @@ export default function ClientsTab({
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-xl animate-fadeIn">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-bold text-[#0f1d33] flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-base font-bold text-[#183766] flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-[#183766]" />
                 Update Corporate Client ({editingClient.petraID || editingClient.petraId})
               </h3>
               <button
@@ -533,7 +525,7 @@ export default function ClientsTab({
                   required
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -546,7 +538,7 @@ export default function ClientsTab({
                   required
                   value={editForm.phone}
                   onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -559,7 +551,7 @@ export default function ClientsTab({
                   required
                   value={editForm.email}
                   onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -572,7 +564,7 @@ export default function ClientsTab({
                   required
                   value={editForm.companyContact}
                   onChange={(e) => setEditForm({ ...editForm, companyContact: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -587,7 +579,7 @@ export default function ClientsTab({
                 <button
                   type="submit"
                   disabled={editSubmitting}
-                  className="px-4 py-1.5 text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white rounded shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold bg-[#183766] hover:bg-[#122a4e] text-white rounded shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
                 >
                   {editSubmitting ? 'Saving...' : 'Save Changes'}
                 </button>
