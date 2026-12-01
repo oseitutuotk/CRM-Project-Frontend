@@ -6,9 +6,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   LogOut,
-  X,
-  ChevronsLeft,
-  ChevronsRight
+  X
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -25,7 +23,6 @@ export default function Sidebar({
   user,
   onLogout,
   collapsed = false,
-  onToggleCollapse,
   mobileOpen,
   onCloseMobile
 }) {
@@ -52,28 +49,13 @@ export default function Sidebar({
           }`}
         >
           {isCollapsed ? (
-            <button
-              onClick={onToggleCollapse}
-              title="Expand sidebar"
-              className="w-8 h-8 rounded-md bg-[#183766] hover:bg-[#122a4e] flex items-center justify-center text-white font-bold text-xs tracking-tight transition-colors"
-            >
+            <div className="w-8 h-8 rounded-md bg-[#183766] flex items-center justify-center text-white font-bold text-xs tracking-tight">
               MP
-            </button>
+            </div>
           ) : (
             <span className="font-semibold text-sm text-gray-900 tracking-tight truncate">
               MicroPhoenix
             </span>
-          )}
-
-          {!isMobile && !isCollapsed && onToggleCollapse && (
-            <button
-              onClick={onToggleCollapse}
-              title="Collapse sidebar"
-              aria-label="Collapse sidebar"
-              className="p-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <ChevronsLeft className="w-4 h-4" />
-            </button>
           )}
 
           {isMobile && onCloseMobile && (
@@ -132,36 +114,25 @@ export default function Sidebar({
           })}
         </nav>
 
-        {/* Bottom Expand Button (when collapsed) + User & Sign Out */}
-        <div className="p-2.5 border-t border-gray-200 bg-gray-50/70 shrink-0 space-y-2">
-          {!isMobile && isCollapsed && onToggleCollapse && (
-            <button
-              onClick={onToggleCollapse}
-              title="Expand sidebar"
-              aria-label="Expand sidebar"
-              className="w-full flex items-center justify-center py-1.5 rounded-md text-gray-500 hover:text-gray-900 hover:bg-gray-200/70 transition-colors"
-            >
-              <ChevronsRight className="w-4 h-4" />
-            </button>
-          )}
-
-          {user && !isCollapsed && (
-            <div className="flex items-center justify-between gap-2 px-1.5">
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-gray-900 truncate">
-                  {user.email?.split('@')[0]}
+        {/* Bottom User & Sign Out */}
+        {user && (
+          <div className="p-2.5 border-t border-gray-200 bg-gray-50/70 shrink-0 space-y-2">
+            {!isCollapsed && (
+              <div className="flex items-center justify-between gap-2 px-1.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-gray-900 truncate">
+                    {user.email?.split('@')[0]}
+                  </div>
+                  <div className="text-[11px] text-gray-500 truncate">
+                    {user.email}
+                  </div>
                 </div>
-                <div className="text-[11px] text-gray-500 truncate">
-                  {user.email}
-                </div>
+                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-gray-200 bg-white text-gray-700 shrink-0">
+                  {isAdmin ? 'Admin' : 'Member'}
+                </span>
               </div>
-              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border border-gray-200 bg-white text-gray-700 shrink-0">
-                {isAdmin ? 'Admin' : 'Member'}
-              </span>
-            </div>
-          )}
+            )}
 
-          {user && (
             <button
               onClick={onLogout}
               title={isCollapsed ? 'Sign Out' : undefined}
@@ -172,8 +143,8 @@ export default function Sidebar({
               <LogOut className="w-3.5 h-3.5 text-gray-500 group-hover:text-[#b91c1c] transition-colors shrink-0" />
               {!isCollapsed && <span>Sign Out</span>}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     );
   };

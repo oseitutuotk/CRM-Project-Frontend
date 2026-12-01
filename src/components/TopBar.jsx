@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, RefreshCw } from 'lucide-react';
+import { Menu, RefreshCw, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 const TAB_TITLES = {
   dashboard: 'Overview',
@@ -16,6 +16,8 @@ export default function TopBar({
   loading,
   onRefresh,
   onOpenMobileMenu,
+  sidebarCollapsed = false,
+  onToggleSidebar,
   user,
   userName
 }) {
@@ -25,7 +27,7 @@ export default function TopBar({
 
   return (
     <header className="h-14 bg-white border-b border-gray-200 px-4 sm:px-6 flex items-center justify-between shrink-0">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <button
           onClick={onOpenMobileMenu}
           className="md:hidden p-1.5 rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900"
@@ -33,6 +35,22 @@ export default function TopBar({
         >
           <Menu className="w-5 h-5" />
         </button>
+
+        {onToggleSidebar && (
+          <button
+            onClick={onToggleSidebar}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden md:inline-flex p-1.5 rounded-md text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+          >
+            {sidebarCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4" />
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+        )}
+
         <h2 className="text-sm font-semibold text-gray-900 tracking-tight">
           {title}
         </h2>
