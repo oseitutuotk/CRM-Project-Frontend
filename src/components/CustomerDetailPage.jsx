@@ -36,7 +36,6 @@ export default function CustomerDetailPage({
   onRefresh, 
   onUpdateCustomer, 
   onDeleteCustomer, 
-  onRefresh,
   currentUser,
   showToast 
 }) {
