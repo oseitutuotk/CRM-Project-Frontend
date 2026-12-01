@@ -142,7 +142,7 @@ export default function App() {
 
   // Listen for 401 unauthorized events (expired token)
   useEffect(() => {
-    const handleUnauthorized = () => {
+    const endSession = () => {
       setCurrentUser(null);
       setClients([]);
       setCustomers([]);
@@ -155,29 +155,54 @@ export default function App() {
       setActiveTab('dashboard');
       showToast('Your session has expired. Please sign in again.', 'error');
     };
+    const handleUnauthorized = (e) => {
+      // An open redemption form cancels this event and asks for the password instead. Its listener
+      // runs after this one, so wait until all the listeners have run before checking.
+      queueMicrotask(() => {
+        if (!e.defaultPrevented) endSession();
+      });
+    };
     window.addEventListener('microphoenix:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('microphoenix:unauthorized', handleUnauthorized);
   }, []);
 
   // Authentication Handlers
+  const startSession = (data) => {
+    const session = {
+      accessToken: data.accessToken || data.token,
+      expiresAt: data.expiresAt,
+      userId: data.userID || data.userId || data.id,
+      email: data.email,
+      role: data.role,
+    };
+    setAuthSession(session);
+    setCurrentUser(session);
+    return session;
+  };
+
   const handleLogin = async (email, password) => {
     const res = await authApi.login(email, password);
     if (res.ok && res.data) {
-      const session = {
-        accessToken: res.data.accessToken || res.data.token,
-        expiresAt: res.data.expiresAt,
-        userId: res.data.userID || res.data.userId || res.data.id,
-        email: res.data.email,
-        role: res.data.role,
-      };
-      setAuthSession(session);
-      setCurrentUser(session);
+      const session = startSession(res.data);
       showToast(`Signed in as ${session.email}.`, 'success');
       await fetchData();
       return { ok: true };
     }
     showToast(res.error || 'Authentication failed. Please verify credentials.', 'error');
     return { ok: false, error: res.error || 'Authentication failed' };
+  };
+
+  // Renews an expired session for the same user without leaving the current page.
+  const handleSignInAgain = async (password) => {
+    const res = await authApi.login(currentUser.email, password);
+    if (res.ok && (res.data?.accessToken || res.data?.token)) {
+      startSession(res.data);
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      error: res.status === 401 ? 'That password is incorrect.' : "You couldn't be signed in. Try again in a moment.",
+    };
   };
 
   const handleRegister = async (formData) => {
@@ -339,10 +364,6 @@ export default function App() {
 
   // In-Place Quick Action Handler from Dashboard (Without leaving Overview)
   const handleQuickAction = (action) => {
-    if (!currentUser) {
-      setAuthModalOpen(true);
-      return;
-    }
     setOverviewModal(action);
   };
 
@@ -482,6 +503,8 @@ export default function App() {
             onUpdateCustomer={handleUpdateCustomer}
             onDeleteCustomer={handleDeleteCustomer}
             onSelectCustomer={handleSelectCustomer}
+            onSignInAgain={handleSignInAgain}
+            onSignOut={handleLogout}
             currentUser={currentUser}
             showToast={showToast}
           />
@@ -541,10 +564,11 @@ export default function App() {
             onBack={() => setActiveTab('customers')}
             onNavigateToClient={handleSelectClient}
             onNavigateToCustomer={handleSelectCustomer}
+            onSignInAgain={handleSignInAgain}
+            onSignOut={handleLogout}
             onRefresh={fetchData}
             onUpdateCustomer={handleUpdateCustomer}
             onDeleteCustomer={handleDeleteCustomer}
-            onRefresh={fetchData}
             currentUser={currentUser}
             showToast={showToast}
           />

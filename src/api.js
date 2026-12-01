@@ -89,9 +89,11 @@ async function request(path, { signal, timeoutMs, ...options } = {}) {
     }
 
     if (!response.ok) {
-      if (response.status === 401 && token && !path.includes('/auth/login')) {
+      // Only if this token is still in use: a late 401 for an old token mustn't end a new session.
+      if (response.status === 401 && token && token === getAuthToken() && !path.includes('/auth/login')) {
         setAuthSession(null);
-        window.dispatchEvent(new CustomEvent('microphoenix:unauthorized'));
+        // Cancelable so the redemption form can stay open and ask the admin to sign in again.
+        window.dispatchEvent(new CustomEvent('microphoenix:unauthorized', { cancelable: true }));
       }
 
       let errorMessage = 'Request failed';
@@ -274,7 +276,6 @@ export const customersApi = {
       }),
     });
   },
-  getRedemptions: async (petraId) => request(`/api/customers/${encodeURIComponent(petraId)}/redemptions`),
 };
 
 // Users / System Accounts Endpoints
@@ -358,7 +359,7 @@ function describeExtractError({ status, message, reason }) {
   if (reason === 'cancelled') return 'Reading was cancelled.';
   if (reason === 'timeout') return 'Reading the form took too long. Try again, or enter the details manually.';
   if (reason === 'network') return 'Could not reach the server to read the form. Check your connection and try again, or enter the details manually.';
-  if (status === 401) return 'You are signed out or your session has expired. Sign in again as an admin to continue.';
+  if (status === 401) return "Your session had expired, so the form wasn't read. Once you've signed in again, try reading it again.";
   if (status === 403) return 'Only admins can read redemption forms.';
   // Only the backend's { message } is safe to show: other bodies may be proxy HTML.
   if (message) return message;
