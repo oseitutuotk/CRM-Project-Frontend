@@ -21,13 +21,17 @@ import {
   Briefcase
 } from 'lucide-react';
 import { customersApi, enrollmentsApi, schemesApi } from '../api';
+import RedemptionModal from './RedemptionModal';
 
 export default function CustomerDetailPage({ 
   customerId, 
+  customers = [], 
   clients = [], 
   schemes = [], 
   onBack, 
   onNavigateToClient, 
+  onNavigateToCustomer, 
+  onRefresh, 
   onUpdateCustomer, 
   onDeleteCustomer, 
   currentUser,
@@ -64,11 +68,14 @@ export default function CustomerDetailPage({
   const [enrollSubmitting, setEnrollSubmitting] = useState(false);
   const [enrollError, setEnrollError] = useState('');
 
-  // Transaction Modal State (Contribution / Redemption)
-  const [txModal, setTxModal] = useState({ open: false, type: 'contribution', enrollment: null });
+  // Contribution Modal State
+  const [txModal, setTxModal] = useState({ open: false, enrollment: null });
   const [txAmount, setTxAmount] = useState('');
   const [txSubmitting, setTxSubmitting] = useState(false);
   const [txError, setTxError] = useState('');
+
+  // Enrollment being redeemed (opens the redemption form)
+  const [redeemingEnrollment, setRedeemingEnrollment] = useState(null);
 
   const isAdmin = currentUser && (currentUser.role === 1 || currentUser.role === 'Admin');
 
@@ -237,7 +244,7 @@ export default function CustomerDetailPage({
     }
   };
 
-  // Handle Transaction Submit (Contribution / Redemption)
+  // Handle Contribution Submit
   const handleTxSubmit = async (e) => {
     e.preventDefault();
     if (!txModal.enrollment || !txAmount) return;
@@ -250,16 +257,14 @@ export default function CustomerDetailPage({
         return;
       }
 
-      const res = txModal.type === 'contribution'
-        ? await enrollmentsApi.addContribution(txModal.enrollment.id, amt)
-        : await enrollmentsApi.addRedemption(txModal.enrollment.id, amt);
+      const res = await enrollmentsApi.addContribution(txModal.enrollment.id, amt);
 
       if (res.ok) {
         showToast(
-          `${txModal.type === 'contribution' ? 'Contribution' : 'Redemption'} of GH₵ ${amt.toFixed(2)} recorded for ${customer.name}.`,
+          `Contribution of GH₵ ${amt.toFixed(2)} recorded for ${customer.name}.`,
           'success'
         );
-        setTxModal({ open: false, type: 'contribution', enrollment: null });
+        setTxModal({ open: false, enrollment: null });
         setTxAmount('');
         await loadCustomerData();
       } else {
@@ -267,6 +272,18 @@ export default function CustomerDetailPage({
       }
     } finally {
       setTxSubmitting(false);
+    }
+  };
+
+  const handleRedemptionSaved = (savedCustomerId) => {
+    setRedeemingEnrollment(null);
+    showToast('Redemption recorded.', 'success');
+    onRefresh();
+    if (savedCustomerId === customerId) {
+      loadCustomerData();
+    } else {
+      // The admin switched customers in the form, so show the one that was saved.
+      onNavigateToCustomer(savedCustomerId);
     }
   };
 
@@ -644,7 +661,7 @@ export default function CustomerDetailPage({
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => {
-                                setTxModal({ open: true, type: 'contribution', enrollment: enr });
+                                setTxModal({ open: true, enrollment: enr });
                                 setTxAmount('100.00');
                                 setTxError('');
                               }}
@@ -655,11 +672,7 @@ export default function CustomerDetailPage({
                               Contribute
                             </button>
                             <button
-                              onClick={() => {
-                                setTxModal({ open: true, type: 'redemption', enrollment: enr });
-                                setTxAmount('50.00');
-                                setTxError('');
-                              }}
+                              onClick={() => setRedeemingEnrollment(enr)}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-[11px]"
                               title="Record Redemption"
                             >
@@ -898,17 +911,33 @@ export default function CustomerDetailPage({
         </div>
       )}
 
-      {/* Transaction Modal (Contribution or Redemption) */}
+      {isAdmin && redeemingEnrollment && (
+        <RedemptionModal
+          customers={customers}
+          initialCustomer={customer}
+          initialEnrollmentId={redeemingEnrollment.id}
+          onSaved={handleRedemptionSaved}
+          onClose={(mayHaveSaved) => {
+            setRedeemingEnrollment(null);
+            if (mayHaveSaved) {
+              onRefresh();
+              loadCustomerData();
+            }
+          }}
+        />
+      )}
+
+      {/* Contribution Modal */}
       {txModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-slideUp">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
                 <Coins className="w-4 h-4 text-[#c59b27]" />
-                {txModal.type === 'contribution' ? 'Record Scheme Contribution' : 'Record Scheme Redemption'}
+                Record Scheme Contribution
               </h3>
               <button 
-                onClick={() => setTxModal({ open: false, type: 'contribution', enrollment: null })}
+                onClick={() => setTxModal({ open: false, enrollment: null })}
                 className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors"
               >
                 ✕
@@ -957,7 +986,7 @@ export default function CustomerDetailPage({
               <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setTxModal({ open: false, type: 'contribution', enrollment: null })}
+                  onClick={() => setTxModal({ open: false, enrollment: null })}
                   className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
@@ -967,7 +996,7 @@ export default function CustomerDetailPage({
                   disabled={txSubmitting}
                   className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
                 >
-                  {txSubmitting ? 'Posting...' : txModal.type === 'contribution' ? 'Post Contribution' : 'Post Redemption'}
+                  {txSubmitting ? 'Posting...' : 'Post Contribution'}
                 </button>
               </div>
             </form>

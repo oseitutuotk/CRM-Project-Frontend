@@ -37,13 +37,19 @@ export const getCurrentUser = () => {
   return user ? JSON.parse(user) : null;
 };
 
-// Generic fetch wrapper using native fetch
-async function request(path, options = {}) {
+// Generic fetch wrapper using native fetch.
+// Returns { ok, status, data, error }. Failures also have:
+//   message - the backend's own { message } text, or null (unlike `error`, never a raw response body)
+//   reason  - when status is 0: 'timeout' | 'cancelled' | 'network' | 'invalid-response'
+// `signal` and `timeoutMs` are optional and also cover reading the response body.
+async function request(path, { signal, timeoutMs, ...options } = {}) {
   const baseUrl = getApiBaseUrl();
   const token = getAuthToken();
+  const isFormData = options.body instanceof FormData;
 
   const headers = {
-    'Content-Type': 'application/json',
+    // For FormData, the browser sets Content-Type itself so it can add the multipart boundary.
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     'X-Tunnel-Skip-Anti-Abuse-Page': 'true',
     ...(options.headers || {}),
   };
@@ -54,17 +60,30 @@ async function request(path, options = {}) {
 
   const url = baseUrl ? `${baseUrl.replace(/\/$/, '')}${path}` : path;
 
+  // The first abort() wins, so controller.signal.reason says why the request stopped.
+  const controller = new AbortController();
+  const cancel = () => controller.abort('cancelled');
+  if (signal?.aborted) cancel();
+  signal?.addEventListener('abort', cancel);
+  const timer = timeoutMs ? setTimeout(() => controller.abort('timeout'), timeoutMs) : null;
+
   try {
     const response = await fetch(url, {
       ...options,
       headers,
+      signal: controller.signal,
     });
 
     const contentType = response.headers.get('content-type') || '';
     let responseData = null;
 
     if (contentType.includes('application/json')) {
-      responseData = await response.json();
+      try {
+        responseData = await response.json();
+      } catch (err) {
+        // An error response with an empty or broken body still has a useful status.
+        if (response.ok || controller.signal.aborted) throw err;
+      }
     } else {
       responseData = await response.text();
     }
@@ -78,18 +97,30 @@ async function request(path, options = {}) {
       } else {
         errorMessage = `HTTP ${response.status}: ${response.statusText}`;
       }
-      return { ok: false, status: response.status, error: errorMessage, data: null };
+      const message = typeof responseData?.message === 'string' ? responseData.message : null;
+      return { ok: false, status: response.status, error: errorMessage, data: null, message };
     }
 
     return { ok: true, status: response.status, data: responseData, error: null };
   } catch (err) {
-    console.error(`API Error on ${url}:`, err);
+    let reason = err instanceof SyntaxError ? 'invalid-response' : 'network';
+    if (controller.signal.aborted) reason = controller.signal.reason;
+
+    if (reason !== 'cancelled') {
+      // JSON parse errors can quote the response, so don't log them for form uploads (personal data).
+      console.error(`API Error on ${url}:`, isFormData ? reason : err);
+    }
     return {
       ok: false,
       status: 0,
       error: `Unable to connect to the pension trustee service. Please verify network connectivity and try again.`,
       data: null,
+      message: null,
+      reason,
     };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
   }
 }
 
@@ -207,6 +238,7 @@ export const customersApi = {
       }),
     });
   },
+  getRedemptions: async (petraId) => request(`/api/customers/${encodeURIComponent(petraId)}/redemptions`),
 };
 
 // Users / System Accounts Endpoints
@@ -280,5 +312,46 @@ export const enrollmentsApi = {
         amount: Number(amount),
       }),
     });
+  },
+};
+
+// Redemption form reading. This only reads the file: it never saves anything.
+const EXTRACT_TIMEOUT_MS = 150_000;
+
+function describeExtractError({ status, message, reason }) {
+  if (reason === 'cancelled') return 'Reading was cancelled.';
+  if (reason === 'timeout') return 'Reading the form took too long. Try again, or enter the details manually.';
+  if (reason === 'network') return 'Could not reach the server to read the form. Check your connection and try again, or enter the details manually.';
+  if (status === 401) return 'You are signed out or your session has expired. Sign in again as an admin to continue.';
+  if (status === 403) return 'Only admins can read redemption forms.';
+  // Only the backend's { message } is safe to show: other bodies may be proxy HTML.
+  if (message) return message;
+  if (status === 400) return "The file couldn't be read. Try a different file, or enter the details manually.";
+  if (status === 413) return 'The file is larger than 10 MB.';
+  if (status === 404 || status === 405) return "Form reading isn't available on this server. Enter the details manually.";
+  if (status === 502) return 'The form reader is unavailable. Enter the details manually or try again later.';
+  if (status === 503) return 'The form reader is busy or not set up. Try again in a moment, or enter the details manually.';
+  if (status === 504) return 'Reading the form took too long. Try again, or enter the details manually.';
+  return "The form couldn't be read. Enter the details manually or try again later.";
+}
+
+export const redemptionsApi = {
+  extract: async (file, { signal } = {}) => {
+    const body = new FormData();
+    body.append('file', file);
+
+    let res = await request('/api/redemptions/extract', {
+      method: 'POST',
+      body,
+      signal,
+      timeoutMs: EXTRACT_TIMEOUT_MS,
+    });
+
+    // For example, a tunnel or proxy page returned with status 200.
+    const draft = res.data?.redemption;
+    if (res.ok && (!draft || typeof draft !== 'object' || Array.isArray(draft))) {
+      res = { ok: false, status: 0, data: null, message: null, reason: 'invalid-response' };
+    }
+    return res.ok ? res : { ...res, error: describeExtractError(res) };
   },
 };

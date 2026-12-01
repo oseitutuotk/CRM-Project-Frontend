@@ -17,10 +17,12 @@ import {
   ShieldCheck,
   UserPlus,
   ArrowRight,
+  ArrowUpRight,
   ExternalLink,
   Layers
 } from 'lucide-react';
 import { customersApi, schemesApi } from '../api';
+import RedemptionModal from './RedemptionModal';
 
 export default function CustomersTab({ 
   customers = [], 
@@ -58,6 +60,8 @@ export default function CustomersTab({
   const [quickSchemeId, setQuickSchemeId] = useState('');
   const [quickEnrollSubmitting, setQuickEnrollSubmitting] = useState(false);
   const [quickEnrollError, setQuickEnrollError] = useState('');
+
+  const [showRedemptionModal, setShowRedemptionModal] = useState(false);
 
   const isAdmin = currentUser && (currentUser.role === 1 || currentUser.role === 'Admin');
 
@@ -169,6 +173,15 @@ export default function CustomersTab({
     }
   };
 
+  const handleRedemptionSaved = (savedCustomerId) => {
+    setShowRedemptionModal(false);
+    showToast?.('Redemption recorded.', 'success', {
+      label: 'View Profile',
+      onClick: () => onSelectCustomer(savedCustomerId),
+    });
+    onRefresh();
+  };
+
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* Header and Controls */}
@@ -187,21 +200,30 @@ export default function CustomersTab({
         </div>
 
         {isAdmin && (
-          <button
-            onClick={() => {
-              if (clients.length > 0) {
-                setNewCustomer((prev) => ({
-                  ...prev,
-                  clientPetraID: prev.clientPetraID || (clients[0].petraID || clients[0].petraId),
-                }));
-              }
-              setShowCreateModal(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
-          >
-            <Plus className="w-3.5 h-3.5 text-[#c59b27]" />
-            Register Contributor
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setShowRedemptionModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all duration-150"
+            >
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#c59b27]" />
+              New Redemption
+            </button>
+            <button
+              onClick={() => {
+                if (clients.length > 0) {
+                  setNewCustomer((prev) => ({
+                    ...prev,
+                    clientPetraID: prev.clientPetraID || (clients[0].petraID || clients[0].petraId),
+                  }));
+                }
+                setShowCreateModal(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#c59b27]" />
+              Register Contributor
+            </button>
+          </div>
         )}
       </div>
 
@@ -336,6 +358,17 @@ export default function CustomersTab({
           </table>
         </div>
       </div>
+
+      {isAdmin && showRedemptionModal && (
+        <RedemptionModal
+          customers={customers}
+          onSaved={handleRedemptionSaved}
+          onClose={(mayHaveSaved) => {
+            setShowRedemptionModal(false);
+            if (mayHaveSaved) onRefresh();
+          }}
+        />
+      )}
 
       {/* Register Customer Modal (with optional immediate scheme enrollment) */}
       {showCreateModal && (
