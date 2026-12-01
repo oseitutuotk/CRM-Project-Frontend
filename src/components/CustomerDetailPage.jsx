@@ -363,7 +363,7 @@ export default function CustomerDetailPage({
   if (loading && !customer) {
     return (
       <div className="py-20 text-center animate-fadeIn">
-        <div className="inline-block w-8 h-8 border-4 border-slate-200 border-t-[#0f1d33] rounded-full animate-spin mb-3"></div>
+        <div className="inline-block w-8 h-8 border-4 border-slate-200 border-t-[#183766] rounded-full animate-spin mb-3"></div>
         <p className="text-xs text-slate-500 font-medium">Loading contributor dossier...</p>
       </div>
     );
@@ -377,7 +377,7 @@ export default function CustomerDetailPage({
         <p className="text-xs text-slate-500">{error}</p>
         <button
           onClick={onBack}
-          className="px-4 py-2 rounded-lg bg-[#0f1d33] text-white text-xs font-bold hover:bg-[#182b49] transition-all"
+          className="px-4 py-2 rounded-lg bg-[#183766] text-white text-xs font-bold hover:bg-[#122a4e] transition-all"
         >
           Return to Customer Directory
         </button>
@@ -434,7 +434,7 @@ export default function CustomerDetailPage({
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#0f1d33] transition-colors py-1.5 px-3 rounded-lg hover:bg-slate-100"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#183766] transition-colors py-1.5 px-3 rounded-lg hover:bg-slate-100"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Customer Directory
@@ -466,19 +466,19 @@ export default function CustomerDetailPage({
       <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-xl bg-[#0f1d33] flex items-center justify-center text-[#c59b27] shadow-sm shrink-0">
+            <div className="w-14 h-14 rounded-xl bg-[#183766] flex items-center justify-center text-white shadow-sm shrink-0">
               <Users className="w-7 h-7" />
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-[#0f1d33] tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-[#183766] tracking-tight">
                   {customer?.name}
                 </h1>
                 <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                   {customer?.petraID || customerId}
                 </span>
                 <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-                  <CreditCard className="w-3.5 h-3.5 text-[#c59b27]" />
+                  <CreditCard className="w-3.5 h-3.5 text-[#183766]" />
                   Pension #{customer?.pensionNumber || 'Pending'}
                 </span>
               </div>
@@ -489,23 +489,23 @@ export default function CustomerDetailPage({
               {/* Meta Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 text-xs">
                 <div className="flex items-center gap-2 text-slate-600">
-                  <Mail className="w-4 h-4 text-[#c59b27] shrink-0" />
+                  <Mail className="w-4 h-4 text-[#183766] shrink-0" />
                   <div>
                     <span className="text-[10px] text-slate-400 block uppercase font-bold">Email</span>
-                    <a href={`mailto:${customer?.email}`} className="font-semibold text-slate-800 hover:text-[#0f1d33] underline">
+                    <a href={`mailto:${customer?.email}`} className="font-semibold text-slate-800 hover:text-[#183766] underline">
                       {customer?.email || '—'}
                     </a>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 text-slate-600">
-                  <Phone className="w-4 h-4 text-[#c59b27] shrink-0" />
+                  <Phone className="w-4 h-4 text-[#183766] shrink-0" />
                   <div>
                     <span className="text-[10px] text-slate-400 block uppercase font-bold">Phone</span>
                     <span className="font-semibold text-slate-800">{customer?.phone || '—'}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 text-slate-600">
-                  <MapPin className="w-4 h-4 text-[#c59b27] shrink-0" />
+                  <MapPin className="w-4 h-4 text-[#183766] shrink-0" />
                   <div>
                     <span className="text-[10px] text-slate-400 block uppercase font-bold">Address</span>
                     <span className="font-semibold text-slate-800">{customer?.address || '—'}</span>
@@ -520,7 +520,7 @@ export default function CustomerDetailPage({
             <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-0.5">
               Total Enrolled Balance
             </span>
-            <div className="text-xl font-extrabold text-[#0f1d33] font-mono">
+            <div className="text-xl font-extrabold text-[#183766] font-mono">
               GH₵ {totalFundBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <span className="text-[11px] text-slate-500 mt-1 block">
@@ -550,8 +550,8 @@ export default function CustomerDetailPage({
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
         <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-[#c59b27]" />
+            <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-[#183766]" />
               Employers & Sponsoring Clients ({employments.length})
             </h3>
             <p className="text-xs text-slate-500">
@@ -565,9 +565,9 @@ export default function CustomerDetailPage({
                 setNewEmpClientId(clients[0]?.petraID || clients[0]?.petraId || '');
                 setShowAddEmpModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0f1d33] text-white text-xs font-bold hover:bg-[#182b49] transition-all shadow-2xs self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#183766] text-white text-xs font-bold hover:bg-[#122a4e] transition-all shadow-2xs self-start sm:self-auto"
             >
-              <Plus className="w-3.5 h-3.5 text-[#c59b27]" />
+              <Plus className="w-3.5 h-3.5 text-white" />
               Add Employer
             </button>
           )}
@@ -582,7 +582,7 @@ export default function CustomerDetailPage({
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-6">Client Petra ID</th>
+                  <th className="py-3 px-6">Client ID</th>
                   <th className="py-3 px-6">Company / Employer Name</th>
                   <th className="py-3 px-6">Status</th>
                   <th className="py-3 px-6">Start Date</th>
@@ -598,10 +598,10 @@ export default function CustomerDetailPage({
                       <td className="py-3 px-6 font-mono font-bold text-slate-800">
                         {emp.clientPetraID}
                       </td>
-                      <td className="py-3 px-6 font-bold text-[#0f1d33]">
+                      <td className="py-3 px-6 font-bold text-[#183766]">
                         <button
                           onClick={() => onNavigateToClient(emp.clientPetraID)}
-                          className="hover:text-[#c59b27] hover:underline inline-flex items-center gap-1.5"
+                          className="hover:text-[#183766] hover:underline inline-flex items-center gap-1.5"
                         >
                           {companyName}
                         </button>
@@ -625,7 +625,7 @@ export default function CustomerDetailPage({
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => onNavigateToClient(emp.clientPetraID)}
-                            className="text-xs font-bold text-slate-600 hover:text-[#0f1d33]"
+                            className="text-xs font-bold text-slate-600 hover:text-[#183766]"
                           >
                             View Client
                           </button>
@@ -655,8 +655,8 @@ export default function CustomerDetailPage({
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
         <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#c59b27]" />
+            <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#183766]" />
               Enrolled Pension Schemes ({enrollments.length})
             </h3>
             <p className="text-xs text-slate-500">
@@ -672,9 +672,9 @@ export default function CustomerDetailPage({
                 }
                 setShowEnrollModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0f1d33] text-white text-xs font-bold hover:bg-[#182b49] transition-all shadow-2xs self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#183766] text-white text-xs font-bold hover:bg-[#122a4e] transition-all shadow-2xs self-start sm:self-auto"
             >
-              <Plus className="w-3.5 h-3.5 text-[#c59b27]" />
+              <Plus className="w-3.5 h-3.5 text-white" />
               Enroll in Scheme
             </button>
           )}
@@ -692,7 +692,7 @@ export default function CustomerDetailPage({
                     }
                     setShowEnrollModal(true);
                   }}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#0f1d33] text-white text-xs font-bold hover:bg-[#182b49] transition-all"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#183766] text-white text-xs font-bold hover:bg-[#122a4e] transition-all"
                 >
                   Enroll in First Scheme
                 </button>
@@ -721,13 +721,13 @@ export default function CustomerDetailPage({
                   return (
                     <tr key={enr.id} className="hover:bg-slate-50 transition-colors">
                       <td className="py-3.5 px-6">
-                        <div className="font-bold text-[#0f1d33]">{enr.schemeName}</div>
+                        <div className="font-bold text-[#183766]">{enr.schemeName}</div>
                         <div className="text-[11px] font-mono text-slate-400">{enr.schemeCode}</div>
                       </td>
                       <td className="py-3.5 px-6">
                         <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${
                           isTier2 
-                            ? 'bg-blue-50 text-blue-700 border-blue-200' 
+                            ? 'bg-[#eef2f7] text-[#183766] border-slate-200' 
                             : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         }`}>
                           {isTier2 ? 'Tier 2 (Occupational)' : 'Tier 3 (Voluntary)'}
@@ -765,10 +765,10 @@ export default function CustomerDetailPage({
                                 setTxClientPetraId('');
                                 setTxError('');
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-[11px] shadow-2xs"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#183766] hover:bg-[#122a4e] text-white font-bold text-[11px] shadow-2xs"
                               title="Deposit Contribution"
                             >
-                              <ArrowDownLeft className="w-3 h-3 text-[#c59b27]" />
+                              <ArrowDownLeft className="w-3 h-3 text-white" />
                               Contribute
                             </button>
                             <button
@@ -798,7 +798,7 @@ export default function CustomerDetailPage({
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-amber-900 font-bold text-[11px]"
                               title="Migrate to Another Scheme"
                             >
-                              <ArrowRightLeft className="w-3 h-3 text-[#c59b27]" />
+                              <ArrowRightLeft className="w-3 h-3 text-[#183766]" />
                               Migrate
                             </button>
                           </div>
@@ -817,8 +817,8 @@ export default function CustomerDetailPage({
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
         <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-              <Receipt className="w-4 h-4 text-[#c59b27]" />
+            <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+              <Receipt className="w-4 h-4 text-[#183766]" />
               Contribution & Redemption Log ({combinedTransactions.length})
             </h3>
             <p className="text-xs text-slate-500">
@@ -847,7 +847,7 @@ export default function CustomerDetailPage({
               <button
                 onClick={() => setTxFilter('ALL')}
                 className={`px-2.5 py-1 rounded-md transition-all ${
-                  txFilter === 'ALL' ? 'bg-[#0f1d33] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                  txFilter === 'ALL' ? 'bg-[#183766] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 All ({combinedTransactions.length})
@@ -855,7 +855,7 @@ export default function CustomerDetailPage({
               <button
                 onClick={() => setTxFilter('CONTRIBUTION')}
                 className={`px-2.5 py-1 rounded-md transition-all ${
-                  txFilter === 'CONTRIBUTION' ? 'bg-[#0f1d33] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                  txFilter === 'CONTRIBUTION' ? 'bg-[#183766] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Contributions ({contributions.length})
@@ -863,7 +863,7 @@ export default function CustomerDetailPage({
               <button
                 onClick={() => setTxFilter('REDEMPTION')}
                 className={`px-2.5 py-1 rounded-md transition-all ${
-                  txFilter === 'REDEMPTION' ? 'bg-[#0f1d33] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                  txFilter === 'REDEMPTION' ? 'bg-[#183766] text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Redemptions ({redemptions.length})
@@ -908,7 +908,7 @@ export default function CustomerDetailPage({
                         </span>
                       </td>
                       <td className="py-3 px-6">
-                        <div className="font-bold text-[#0f1d33]">{tx.schemeName}</div>
+                        <div className="font-bold text-[#183766]">{tx.schemeName}</div>
                         <div className="text-[11px] font-mono text-slate-400">{tx.schemeCode}</div>
                       </td>
                       <td className="py-3 px-6">
@@ -953,8 +953,8 @@ export default function CustomerDetailPage({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-slideUp">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#183766]" />
                 Enroll Contributor in Pension Scheme
               </h3>
               <button 
@@ -987,7 +987,7 @@ export default function CustomerDetailPage({
                     value={selectedSchemeId}
                     onChange={(e) => setSelectedSchemeId(e.target.value)}
                     required
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   >
                     {availableSchemes.map((s) => {
                       const tierLabel = s.tier === 0 ? 'Tier 2 (Occupational)' : 'Tier 3 (Voluntary)';
@@ -1030,7 +1030,7 @@ export default function CustomerDetailPage({
                 <button
                   type="submit"
                   disabled={enrollSubmitting || availableSchemes.length === 0}
-                  className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {enrollSubmitting ? 'Enrolling...' : 'Confirm Enrollment'}
                 </button>
@@ -1045,8 +1045,8 @@ export default function CustomerDetailPage({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-slideUp">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-[#183766]" />
                 Add Concurrent Employer
               </h3>
               <button 
@@ -1070,7 +1070,7 @@ export default function CustomerDetailPage({
                   value={newEmpClientId}
                   onChange={(e) => setNewEmpClientId(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 >
                   {clients.map((c) => {
                     const id = c.petraID || c.petraId;
@@ -1089,7 +1089,7 @@ export default function CustomerDetailPage({
                   type="date"
                   value={newEmpStartDate}
                   onChange={(e) => setNewEmpStartDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -1104,7 +1104,7 @@ export default function CustomerDetailPage({
                 <button
                   type="submit"
                   disabled={empSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {empSubmitting ? 'Adding...' : 'Attach Employer'}
                 </button>
@@ -1143,7 +1143,7 @@ export default function CustomerDetailPage({
                   value={endDateInput}
                   onChange={(e) => setEndDateInput(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -1173,8 +1173,8 @@ export default function CustomerDetailPage({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-slideUp">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-                <Coins className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+                <Coins className="w-4 h-4 text-[#183766]" />
                 {txModal.type === 'contribution' ? 'Record Scheme Contribution' : 'Record Scheme Redemption'}
               </h3>
               <button 
@@ -1213,7 +1213,7 @@ export default function CustomerDetailPage({
                   <select
                     value={txClientPetraId}
                     onChange={(e) => setTxClientPetraId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   >
                     <option value="">Voluntary Contribution (Paid by Contributor)</option>
                     {activeClientIds.map((cid) => (
@@ -1238,7 +1238,7 @@ export default function CustomerDetailPage({
                     required
                     value={txAmount}
                     onChange={(e) => setTxAmount(e.target.value)}
-                    className="w-full pl-12 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full pl-12 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono font-bold focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                     placeholder="0.00"
                   />
                 </div>
@@ -1255,7 +1255,7 @@ export default function CustomerDetailPage({
                 <button
                   type="submit"
                   disabled={txSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {txSubmitting ? 'Posting...' : txModal.type === 'contribution' ? 'Post Contribution' : 'Post Redemption'}
                 </button>
@@ -1270,8 +1270,8 @@ export default function CustomerDetailPage({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-slideUp">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-                <ArrowRightLeft className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+                <ArrowRightLeft className="w-4 h-4 text-[#183766]" />
                 Migrate Contributor to Another Scheme
               </h3>
               <button 
@@ -1298,7 +1298,7 @@ export default function CustomerDetailPage({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Balance to Transfer:</span>
-                  <span className="font-mono font-bold text-[#0f1d33]">
+                  <span className="font-mono font-bold text-[#183766]">
                     GH₵ {(Number(migrateModal.enrollment?.balance) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -1315,7 +1315,7 @@ export default function CustomerDetailPage({
                     value={migrateTargetId}
                     onChange={(e) => setMigrateTargetId(e.target.value)}
                     required
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   >
                     {migrateEligibleSchemes.map((s) => {
                       const tierLabel = s.tier === 0 ? 'Tier 2 (Occupational)' : 'Tier 3 (Voluntary)';
@@ -1347,7 +1347,7 @@ export default function CustomerDetailPage({
                 <button
                   type="submit"
                   disabled={migrateSubmitting || migrateEligibleSchemes.length === 0}
-                  className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {migrateSubmitting ? 'Migrating...' : 'Confirm Migration'}
                 </button>
@@ -1362,8 +1362,8 @@ export default function CustomerDetailPage({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-slideUp">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-[#183766]" />
                 Edit Contributor Profile
               </h3>
               <button 
@@ -1388,7 +1388,7 @@ export default function CustomerDetailPage({
                   required
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -1400,7 +1400,7 @@ export default function CustomerDetailPage({
                     required
                     value={editForm.phone}
                     onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   />
                 </div>
                 <div>
@@ -1410,7 +1410,7 @@ export default function CustomerDetailPage({
                     required
                     value={editForm.email}
                     onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   />
                 </div>
               </div>
@@ -1421,7 +1421,7 @@ export default function CustomerDetailPage({
                   type="text"
                   value={editForm.address}
                   onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -1436,7 +1436,7 @@ export default function CustomerDetailPage({
                 <button
                   type="submit"
                   disabled={editSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {editSubmitting ? 'Saving...' : 'Save Changes'}
                 </button>

@@ -178,8 +178,8 @@ export default function CustomersTab({
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Contributor Management</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0f1d33] flex items-center gap-2 tracking-tight">
-            <Users className="w-6 h-6 text-[#c59b27]" />
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#183766] flex items-center gap-2 tracking-tight">
+            <Users className="w-6 h-6 text-[#183766]" />
             Customers & Individual Contributors
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -190,9 +190,9 @@ export default function CustomersTab({
         {isAdmin && (
           <button
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white font-bold text-xs shadow-xs hover:shadow-md active:scale-95 transition-all duration-150"
           >
-            <Plus className="w-3.5 h-3.5 text-[#c59b27]" />
+            <Plus className="w-3.5 h-3.5 text-white" />
             Register Contributor
           </button>
         )}
@@ -205,10 +205,10 @@ export default function CustomersTab({
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
-            placeholder="Search by name, Petra ID (HI...), Pension # (PN...), phone, or email..."
+            placeholder="Search by name, Customer ID (HI...), SSNIT (PN...), phone, or email..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33] transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766] transition-all"
           />
         </div>
 
@@ -218,7 +218,7 @@ export default function CustomersTab({
           <select
             value={selectedClientFilter}
             onChange={(e) => setSelectedClientFilter(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-semibold text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33] transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-semibold text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766] transition-all"
           >
             <option value="ALL">All Employer Organizations ({clients.length})</option>
             {clients.map((c) => {
@@ -239,12 +239,12 @@ export default function CustomersTab({
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
               <tr>
-                <th className="py-3.5 px-6">Petra ID</th>
-                <th className="py-3.5 px-6">Pension Number</th>
-                <th className="py-3.5 px-6">Contributor Name</th>
-                <th className="py-3.5 px-6">Active Employer(s)</th>
-                <th className="py-3.5 px-6">Contact Info</th>
-                <th className="py-3.5 px-6 text-right">Actions</th>
+                <th className="py-3 pl-4 pr-2 whitespace-nowrap">Customer ID</th>
+                <th className="py-3 pl-2 pr-3 whitespace-nowrap">SSNIT</th>
+                <th className="py-3 px-3">Contributor Name</th>
+                <th className="py-3 px-3">Employer(s)</th>
+                <th className="py-3 px-3">Contact</th>
+                <th className="py-3 pl-3 pr-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -263,38 +263,37 @@ export default function CustomersTab({
                     <tr 
                       key={cust.petraID || cust.pensionNumber}
                       onClick={() => onSelectCustomer(cust.petraID)}
-                      className="hover:bg-slate-50/80 transition-colors group cursor-pointer"
+                      className="hover:bg-[#eef2f7]/60 transition-colors group cursor-pointer"
                     >
-                      <td className="py-3.5 px-6 font-mono font-bold text-[#0f1d33]">
-                        {cust.petraID}
-                      </td>
-                      <td className="py-3.5 px-6">
-                        <span className="font-mono font-bold text-slate-800 bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
-                          <CreditCard className="w-3 h-3 text-[#c59b27]" />
-                          {cust.pensionNumber || 'Pending'}
+                      <td className="py-3 pl-4 pr-2 whitespace-nowrap">
+                        <span className="font-mono font-semibold text-blue-600 group-hover:text-blue-800 underline underline-offset-2 transition-colors">
+                          {cust.petraID}
                         </span>
                       </td>
-                      <td className="py-3.5 px-6 font-bold text-slate-900">
+                      <td className="py-3 pl-2 pr-3 whitespace-nowrap font-mono text-slate-700">
+                        {cust.pensionNumber || 'Pending'}
+                      </td>
+                      <td className="py-3 px-3 font-semibold text-slate-900 group-hover:text-[#183766] transition-colors">
                         {cust.name}
                       </td>
-                      <td className="py-3.5 px-6">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-semibold text-slate-700">
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <span className="font-medium text-slate-700 truncate max-w-[140px]">
                             {firstEmpName}
                           </span>
                           {activeEmps.length > 1 && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                              +{activeEmps.length - 1} more
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                              +{activeEmps.length - 1}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="py-3.5 px-6 text-slate-500">
-                        <div>{cust.email}</div>
+                      <td className="py-3 px-3 text-slate-500">
+                        <div className="truncate max-w-[160px]">{cust.email}</div>
                         <div className="text-[11px] text-slate-400">{cust.phone}</div>
                       </td>
-                      <td className="py-3.5 px-6 text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-2">
+                      <td className="py-3 pl-3 pr-4 text-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-1.5">
                           {isAdmin && (
                             <>
                               <button
@@ -306,29 +305,22 @@ export default function CustomersTab({
                                   });
                                   if (available.length > 0) setQuickSchemeId(available[0].id.toString());
                                 }}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 shadow-2xs"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700"
                                 title="Enroll in Scheme"
                               >
-                                <Layers className="w-3 h-3 text-[#c59b27]" />
+                                <Layers className="w-3 h-3 text-[#183766]" />
                                 Enroll
                               </button>
                               <button
                                 onClick={() => onSelectCustomer(cust.petraID)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700 shadow-2xs"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700"
                                 title="Deposit Contribution or Record Redemption"
                               >
-                                <Coins className="w-3 h-3 text-[#c59b27]" />
+                                <Coins className="w-3 h-3 text-[#183766]" />
                                 Transact
                               </button>
                             </>
                           )}
-                          <button
-                            onClick={() => onSelectCustomer(cust.petraID)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0f1d33] hover:bg-[#182b49] text-white text-[11px] font-bold transition-all shadow-2xs"
-                          >
-                            View
-                            <ArrowRight className="w-3 h-3 text-[#c59b27]" />
-                          </button>
                         </div>
                       </td>
                     </tr>
@@ -345,8 +337,8 @@ export default function CustomersTab({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-slideUp">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-[#183766]" />
                 Register New Contributor
               </h3>
               <button 
@@ -372,7 +364,7 @@ export default function CustomersTab({
                   placeholder="e.g. Kwame Mensah"
                   value={newCustomer.name}
                   onChange={(e) => setNewCustomer({ ...newCustomer, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -384,7 +376,7 @@ export default function CustomersTab({
                     const cid = e.target.value;
                     setNewCustomer({ ...newCustomer, clientPetraID: cid });
                   }}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 >
                   <option value="">— No Employer / Independent Contributor —</option>
                   {clients.map((c) => {
@@ -410,7 +402,7 @@ export default function CustomersTab({
                     placeholder="+233 24 000 0000"
                     value={newCustomer.phone}
                     onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   />
                 </div>
                 <div>
@@ -421,7 +413,7 @@ export default function CustomersTab({
                     placeholder="kwame.mensah@acme.com"
                     value={newCustomer.email}
                     onChange={(e) => setNewCustomer({ ...newCustomer, email: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   />
                 </div>
               </div>
@@ -433,7 +425,7 @@ export default function CustomersTab({
                   placeholder="e.g. 14 Independence Ave, Ridge, Accra"
                   value={newCustomer.address}
                   onChange={(e) => setNewCustomer({ ...newCustomer, address: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -449,7 +441,7 @@ export default function CustomersTab({
                         setInitialSchemeId(eligibleSchemesForNewCustomer[0].id.toString());
                       }
                     }}
-                    className="rounded border-slate-300 text-[#0f1d33] focus:ring-[#0f1d33] w-4 h-4"
+                    className="rounded border-slate-300 text-[#183766] focus:ring-[#183766] w-4 h-4"
                   />
                   <span className="text-xs font-bold text-slate-800">
                     Also enroll contributor in a pension scheme immediately
@@ -466,7 +458,7 @@ export default function CustomersTab({
                         value={initialSchemeId}
                         onChange={(e) => setInitialSchemeId(e.target.value)}
                         required={alsoEnrollScheme}
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                       >
                         {eligibleSchemesForNewCustomer.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -490,7 +482,7 @@ export default function CustomersTab({
                 <button
                   type="submit"
                   disabled={createSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {createSubmitting ? 'Registering...' : 'Complete Registration'}
                 </button>
@@ -505,8 +497,8 @@ export default function CustomersTab({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-slideUp">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#0f1d33] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#183766]" />
                 Enroll Contributor in Scheme
               </h3>
               <button 
@@ -534,7 +526,7 @@ export default function CustomersTab({
                   value={quickSchemeId}
                   onChange={(e) => setQuickSchemeId(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 >
                   {schemes.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -555,7 +547,7 @@ export default function CustomersTab({
                 <button
                   type="submit"
                   disabled={quickEnrollSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50"
                 >
                   {quickEnrollSubmitting ? 'Enrolling...' : 'Confirm Enrollment'}
                 </button>

@@ -1,9 +1,8 @@
-// Native Fetch API client for Petra Trust Pension CRM
+// Native Fetch API client for MicroPhoenix CRM
 
-// Allow dynamic API base URL so user can toggle between Dev Tunnel, local proxy, or localhost
 export const getApiBaseUrl = () => {
   const custom = localStorage.getItem('microphoenix_api_url');
-  if (custom && custom.includes('devtunnels.ms')) {
+  if (custom && (custom.includes('devtunnels.ms') || custom.includes('http://') || custom.includes('https://'))) {
     localStorage.removeItem('microphoenix_api_url');
     return '';
   }
@@ -33,8 +32,19 @@ export const setAuthSession = (session) => {
 };
 
 export const getCurrentUser = () => {
-  const user = localStorage.getItem('microphoenix_user');
-  return user ? JSON.parse(user) : null;
+  const raw = localStorage.getItem('microphoenix_user');
+  if (!raw) return null;
+  try {
+    const user = JSON.parse(raw);
+    if (user.expiresAt && new Date(user.expiresAt).getTime() <= Date.now()) {
+      setAuthSession(null);
+      return null;
+    }
+    return user;
+  } catch {
+    setAuthSession(null);
+    return null;
+  }
 };
 
 // Generic fetch wrapper using native fetch
@@ -71,6 +81,11 @@ async function request(path, options = {}) {
     }
 
     if (!response.ok) {
+      if (response.status === 401 && token && !path.includes('/auth/login')) {
+        setAuthSession(null);
+        window.dispatchEvent(new CustomEvent('microphoenix:unauthorized'));
+      }
+
       let errorMessage = 'Request failed';
       if (responseData && typeof responseData === 'object') {
         errorMessage = responseData.message || responseData.title || JSON.stringify(responseData);
@@ -88,7 +103,7 @@ async function request(path, options = {}) {
     return {
       ok: false,
       status: 0,
-      error: `Unable to connect to the pension trustee service. Please verify network connectivity and try again.`,
+      error: `Unable to connect to MicroPhoenix service. Please verify connectivity and try again.`,
       data: null,
     };
   }

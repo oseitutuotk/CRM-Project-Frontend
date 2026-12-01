@@ -201,8 +201,8 @@ export default function UsersTab({
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Member Management</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0f1d33] flex items-center gap-2 tracking-tight">
-            <Users className="w-6 h-6 text-[#c59b27]" />
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#183766] flex items-center gap-2 tracking-tight">
+            <Users className="w-6 h-6 text-[#183766]" />
             Contributor Registry
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -212,9 +212,9 @@ export default function UsersTab({
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white font-bold text-xs shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-150"
         >
-          <UserPlus className="w-3.5 h-3.5 text-[#c59b27]" />
+          <UserPlus className="w-3.5 h-3.5 text-white" />
           Register Member
         </button>
       </div>
@@ -228,14 +228,14 @@ export default function UsersTab({
             placeholder="Search by contributor name, email, or telephone number..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33] transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766] transition-all"
           />
         </div>
         <div className="flex gap-1 bg-white p-1 rounded-lg border border-slate-200 text-xs font-semibold shadow-2xs">
           <button
             onClick={() => setRoleFilter('ALL')}
             className={`px-3 py-1.5 rounded-md transition-all duration-150 ${
-              roleFilter === 'ALL' ? 'bg-[#0f1d33] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              roleFilter === 'ALL' ? 'bg-[#183766] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             All ({users.length})
@@ -243,7 +243,7 @@ export default function UsersTab({
           <button
             onClick={() => setRoleFilter('MEMBER')}
             className={`px-3 py-1.5 rounded-md transition-all duration-150 ${
-              roleFilter === 'MEMBER' ? 'bg-[#0f1d33] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              roleFilter === 'MEMBER' ? 'bg-[#183766] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             Members
@@ -251,7 +251,7 @@ export default function UsersTab({
           <button
             onClick={() => setRoleFilter('ADMIN')}
             className={`px-3 py-1.5 rounded-md transition-all duration-150 ${
-              roleFilter === 'ADMIN' ? 'bg-[#0f1d33] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              roleFilter === 'ADMIN' ? 'bg-[#183766] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             Admins
@@ -290,11 +290,11 @@ export default function UsersTab({
                     >
                       <td className="py-3.5 px-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 text-[#0f1d33] group-hover:bg-[#fbf7ec] group-hover:text-[#c59b27] flex items-center justify-center font-bold text-xs border border-slate-200 transition-colors duration-150">
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 text-[#183766] group-hover:bg-[#eef2f7] group-hover:text-[#183766] flex items-center justify-center font-bold text-xs border border-slate-200 transition-colors duration-150">
                             {(u.otherNames?.[0] || 'M').toUpperCase()}
                           </div>
                           <div>
-                            <span className="font-bold text-slate-900 block text-xs group-hover:text-[#0f1d33]">
+                            <span className="font-bold text-slate-900 block text-xs group-hover:text-[#183766]">
                               {u.otherNames} {u.lastName}
                             </span>
                             <span className="text-[10px] font-mono text-slate-400">
@@ -318,17 +318,17 @@ export default function UsersTab({
                       <td className="py-3.5 px-6">
                         <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                           isAdmin 
-                            ? 'bg-[#fbf7ec] text-[#937119] border border-[#ecdab1]' 
+                            ? 'bg-[#eef2f7] text-[#183766] border border-[#d1d5db]' 
                             : 'bg-slate-100 text-slate-700 border border-slate-200'
                         }`}>
-                          {isAdmin ? <ShieldCheck className="w-3 h-3 text-[#c59b27]" /> : null}
+                          {isAdmin ? <ShieldCheck className="w-3 h-3 text-[#183766]" /> : null}
                           {isAdmin ? 'Admin' : 'Member'}
                         </span>
                       </td>
                       <td className="py-3.5 px-6 text-right space-x-1.5" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => handleOpenUserDetail(u)}
-                          className="px-3 py-1.5 rounded-md text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#0f1d33] border border-slate-200/80 hover:border-slate-300 transition-all duration-150 active:scale-95"
+                          className="px-3 py-1.5 rounded-md text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#183766] border border-slate-200/80 hover:border-slate-300 transition-all duration-150 active:scale-95"
                         >
                           View Profile
                         </button>
@@ -337,7 +337,7 @@ export default function UsersTab({
                             setEnrollModalUser(u);
                             setSelectedSchemeId(schemes.length > 0 ? schemes[0].id : '');
                           }}
-                          className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white transition-all duration-150 active:scale-95 shadow-2xs"
+                          className="px-3 py-1.5 rounded-md text-xs font-bold bg-[#183766] hover:bg-[#122a4e] text-white transition-all duration-150 active:scale-95 shadow-2xs"
                         >
                           + Enroll
                         </button>
@@ -357,10 +357,10 @@ export default function UsersTab({
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-xl w-full border border-slate-200 max-h-[90vh] overflow-y-auto shadow-xl animate-fadeIn">
             <div className="flex items-start justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#c59b27] block mb-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#183766] block mb-0.5">
                   Contributor Profile & Scheme Portfolios
                 </span>
-                <h3 className="text-lg font-bold text-[#0f1d33]">
+                <h3 className="text-lg font-bold text-[#183766]">
                   {selectedUser.otherNames} {selectedUser.lastName}
                 </h3>
                 <p className="text-[11px] text-slate-400 font-mono mt-0.5">
@@ -392,7 +392,7 @@ export default function UsersTab({
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    <Wallet className="w-4 h-4 text-[#c59b27]" />
+                    <Wallet className="w-4 h-4 text-[#183766]" />
                     Scheme Portfolios & Balances
                   </h4>
                   <button
@@ -401,7 +401,7 @@ export default function UsersTab({
                       setEnrollModalUser(u);
                       setSelectedSchemeId(schemes.length > 0 ? schemes[0].id : '');
                     }}
-                    className="text-xs font-bold text-[#c59b27] hover:text-[#937119] flex items-center gap-1 hover:underline"
+                    className="text-xs font-bold text-[#183766] hover:text-[#183766] flex items-center gap-1 hover:underline"
                   >
                     <Plus className="w-3.5 h-3.5" /> Enroll in Scheme
                   </button>
@@ -418,7 +418,7 @@ export default function UsersTab({
                         setEnrollModalUser(u);
                         setSelectedSchemeId(schemes.length > 0 ? schemes[0].id : '');
                       }}
-                      className="px-3.5 py-1.5 text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white rounded-lg shadow-2xs transition-all active:scale-95"
+                      className="px-3.5 py-1.5 text-xs font-bold bg-[#183766] hover:bg-[#122a4e] text-white rounded-lg shadow-2xs transition-all active:scale-95"
                     >
                       Enroll in Scheme Now
                     </button>
@@ -432,7 +432,7 @@ export default function UsersTab({
                       >
                         <div className="flex items-start justify-between gap-3 mb-2">
                           <div>
-                            <div className="font-bold text-sm text-[#0f1d33]">
+                            <div className="font-bold text-sm text-[#183766]">
                               {enr.scheme?.name || `Scheme #${enr.schemeId}`}
                             </div>
                             <div className="text-[11px] text-slate-400 font-mono mt-0.5">
@@ -441,7 +441,7 @@ export default function UsersTab({
                           </div>
                           <div className="text-right">
                             <span className="text-[10px] text-slate-400 block font-semibold uppercase">Current Balance</span>
-                            <span className="text-base font-extrabold text-[#0f1d33]">
+                            <span className="text-base font-extrabold text-[#183766]">
                               GH₵ {Number(enr.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                             </span>
                           </div>
@@ -462,9 +462,9 @@ export default function UsersTab({
                                   error: '',
                                 });
                               }}
-                              className="px-3 py-1 rounded-md text-xs font-bold bg-[#fbf7ec] hover:bg-[#f5edd6] text-[#937119] border border-[#ecdab1] transition-all flex items-center gap-1 active:scale-95"
+                              className="px-3 py-1 rounded-md text-xs font-bold bg-[#eef2f7] hover:bg-[#f5edd6] text-[#183766] border border-[#d1d5db] transition-all flex items-center gap-1 active:scale-95"
                             >
-                              <ArrowUpRight className="w-3.5 h-3.5 text-[#c59b27]" />
+                              <ArrowUpRight className="w-3.5 h-3.5 text-[#183766]" />
                               Deposit
                             </button>
                             <button
@@ -509,8 +509,8 @@ export default function UsersTab({
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-xl animate-fadeIn">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-bold text-[#0f1d33] flex items-center gap-2">
-                <Wallet className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-base font-bold text-[#183766] flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-[#183766]" />
                 Enroll Contributor in Scheme
               </h3>
               <button
@@ -547,7 +547,7 @@ export default function UsersTab({
                   required
                   value={selectedSchemeId}
                   onChange={(e) => setSelectedSchemeId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white font-medium focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 >
                   <option value="" disabled>-- Select an approved scheme --</option>
                   {schemes.map((s) => (
@@ -572,7 +572,7 @@ export default function UsersTab({
                 <button
                   type="submit"
                   disabled={enrolling}
-                  className="px-4 py-1.5 text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white rounded-lg shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold bg-[#183766] hover:bg-[#122a4e] text-white rounded-lg shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
                 >
                   {enrolling ? 'Enrolling...' : 'Confirm Enrollment'}
                 </button>
@@ -587,10 +587,10 @@ export default function UsersTab({
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-xl animate-fadeIn">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-bold text-[#0f1d33] flex items-center gap-2">
+              <h3 className="text-base font-bold text-[#183766] flex items-center gap-2">
                 {txModal.type === 'contribution' ? (
                   <>
-                    <ArrowUpRight className="w-4 h-4 text-[#c59b27]" />
+                    <ArrowUpRight className="w-4 h-4 text-[#183766]" />
                     Record Contribution Deposit
                   </>
                 ) : (
@@ -617,7 +617,7 @@ export default function UsersTab({
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Current Balance:</span>
-                <span className="font-extrabold text-[#0f1d33]">
+                <span className="font-extrabold text-[#183766]">
                   GH₵ {Number(txModal.enrollment.balance || 0).toFixed(2)}
                 </span>
               </div>
@@ -644,7 +644,7 @@ export default function UsersTab({
                     required
                     value={txModal.amount}
                     onChange={(e) => setTxModal({ ...txModal, amount: e.target.value })}
-                    className="w-full pl-11 pr-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full pl-11 pr-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   />
                 </div>
               </div>
@@ -674,7 +674,7 @@ export default function UsersTab({
                 <button
                   type="submit"
                   disabled={txModal.submitting}
-                  className="px-4 py-1.5 text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white rounded shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold bg-[#183766] hover:bg-[#122a4e] text-white rounded shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
                 >
                   {txModal.submitting ? 'Posting...' : txModal.type === 'contribution' ? 'Post Deposit' : 'Process Redemption'}
                 </button>
@@ -689,8 +689,8 @@ export default function UsersTab({
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-xl animate-fadeIn">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-base font-bold text-[#0f1d33] flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-[#c59b27]" />
+              <h3 className="text-base font-bold text-[#183766] flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-[#183766]" />
                 Register New Member
               </h3>
               <button
@@ -720,7 +720,7 @@ export default function UsersTab({
                     placeholder="e.g. Kwabena"
                     value={newUser.otherNames}
                     onChange={(e) => setNewUser({ ...newUser, otherNames: e.target.value })}
-                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   />
                 </div>
                 <div>
@@ -733,7 +733,7 @@ export default function UsersTab({
                     placeholder="e.g. Mensah"
                     value={newUser.lastName}
                     onChange={(e) => setNewUser({ ...newUser, lastName: e.target.value })}
-                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                    className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                   />
                 </div>
               </div>
@@ -748,7 +748,7 @@ export default function UsersTab({
                   placeholder="member@example.com"
                   value={newUser.email}
                   onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -761,7 +761,7 @@ export default function UsersTab({
                   placeholder="+233 24 000 0000"
                   value={newUser.phoneNumber}
                   onChange={(e) => setNewUser({ ...newUser, phoneNumber: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -775,7 +775,7 @@ export default function UsersTab({
                   placeholder="Password123!"
                   value={newUser.password}
                   onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 />
               </div>
 
@@ -786,7 +786,7 @@ export default function UsersTab({
                 <select
                   value={newUser.role}
                   onChange={(e) => setNewUser({ ...newUser, role: Number(e.target.value) })}
-                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33]"
+                  className="w-full px-3 py-1.5 border border-slate-300 rounded text-xs bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
                 >
                   <option value={0}>Member (Standard Pension Contributor)</option>
                   <option value={1}>Administrator (Trustee & Operations)</option>
@@ -804,7 +804,7 @@ export default function UsersTab({
                 <button
                   type="submit"
                   disabled={submittingUser}
-                  className="px-4 py-1.5 text-xs font-bold bg-[#0f1d33] hover:bg-[#182b49] text-white rounded shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
+                  className="px-4 py-1.5 text-xs font-bold bg-[#183766] hover:bg-[#122a4e] text-white rounded shadow-xs hover:shadow-sm active:scale-95 transition-all disabled:opacity-50"
                 >
                   {submittingUser ? 'Creating...' : 'Register'}
                 </button>
