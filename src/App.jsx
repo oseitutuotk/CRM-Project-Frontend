@@ -418,7 +418,6 @@ export default function App() {
         user={currentUser}
         onLogout={handleLogout}
         collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
@@ -430,6 +429,8 @@ export default function App() {
           loading={loading}
           onRefresh={fetchData}
           onOpenMobileMenu={() => setMobileSidebarOpen(true)}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
           user={currentUser}
           userName={currentUserName}
         />
