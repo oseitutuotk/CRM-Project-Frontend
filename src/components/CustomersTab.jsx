@@ -34,6 +34,8 @@ export default function CustomersTab({
   onUpdateCustomer, 
   onDeleteCustomer,
   onSelectCustomer,
+  onSignInAgain,
+  onSignOut,
   initialClientFilter = '',
   onClearInitialClientFilter,
   currentUser,
@@ -201,13 +203,22 @@ export default function CustomersTab({
         </div>
 
         {isAdmin && (
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white font-bold text-xs shadow-xs hover:shadow-md active:scale-95 transition-all duration-150"
-          >
-            <Plus className="w-3.5 h-3.5 text-white" />
-            Register Contributor
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setShowRedemptionModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-xs transition-all duration-150"
+            >
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#183766]" />
+              New Redemption
+            </button>
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white font-bold text-xs shadow-xs hover:shadow-md active:scale-95 transition-all duration-150"
+            >
+              <Plus className="w-3.5 h-3.5 text-white" />
+              Register Contributor
+            </button>
+          </div>
         )}
       </div>
 
@@ -348,6 +359,9 @@ export default function CustomersTab({
       {isAdmin && showRedemptionModal && (
         <RedemptionModal
           customers={customers}
+          userEmail={currentUser.email}
+          onSignInAgain={onSignInAgain}
+          onSignOut={onSignOut}
           onSaved={handleRedemptionSaved}
           onClose={(mayHaveSaved) => {
             setShowRedemptionModal(false);

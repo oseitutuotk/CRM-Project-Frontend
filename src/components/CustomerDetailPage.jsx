@@ -22,7 +22,7 @@ import {
   ArrowRightLeft,
   Receipt
 } from 'lucide-react';
-import { customersApi, enrollmentsApi, schemesApi } from '../api';
+import { customersApi, schemesApi } from '../api';
 import RedemptionModal from './RedemptionModal';
 
 export default function CustomerDetailPage({ 
@@ -33,10 +33,11 @@ export default function CustomerDetailPage({
   onBack, 
   onNavigateToClient, 
   onNavigateToCustomer, 
+  onSignInAgain, 
+  onSignOut, 
   onRefresh, 
   onUpdateCustomer, 
   onDeleteCustomer, 
-  onRefresh,
   currentUser,
   showToast 
 }) {
@@ -82,6 +83,9 @@ export default function CustomerDetailPage({
   const [txClientPetraId, setTxClientPetraId] = useState('');
   const [txSubmitting, setTxSubmitting] = useState(false);
   const [txError, setTxError] = useState('');
+
+  // Enrollment being redeemed (opens the redemption form)
+  const [redeemingEnrollment, setRedeemingEnrollment] = useState(null);
 
   // Migrate Scheme Modal State
   const [migrateModal, setMigrateModal] = useState({ open: false, enrollment: null });
@@ -290,13 +294,11 @@ export default function CustomerDetailPage({
         return;
       }
 
-      const res = txModal.type === 'contribution'
-        ? await customersApi.addContribution(customerId, {
-            schemeId: txModal.enrollment.schemeId,
-            amount: amt,
-            clientPetraID: txClientPetraId || null,
-          })
-        : await enrollmentsApi.addRedemption(txModal.enrollment.id, amt);
+      const res = await customersApi.addContribution(customerId, {
+        schemeId: txModal.enrollment.schemeId,
+        amount: amt,
+        clientPetraID: txClientPetraId || null,
+      });
 
       if (res.ok) {
         showToast(
@@ -313,6 +315,18 @@ export default function CustomerDetailPage({
       }
     } finally {
       setTxSubmitting(false);
+    }
+  };
+
+  const handleRedemptionSaved = (savedCustomerId) => {
+    setRedeemingEnrollment(null);
+    showToast('Redemption recorded.', 'success');
+    onRefresh();
+    if (savedCustomerId === customerId) {
+      loadCustomerData();
+    } else {
+      // The admin switched customers in the form, so show the one that was saved.
+      onNavigateToCustomer(savedCustomerId);
     }
   };
 
@@ -776,12 +790,7 @@ export default function CustomerDetailPage({
                               Contribute
                             </button>
                             <button
-                              onClick={() => {
-                                setTxModal({ open: true, type: 'redemption', enrollment: enr });
-                                setTxAmount('50.00');
-                                setTxClientPetraId('');
-                                setTxError('');
-                              }}
+                              onClick={() => setRedeemingEnrollment(enr)}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-[11px]"
                               title="Record Redemption"
                             >
@@ -1177,6 +1186,9 @@ export default function CustomerDetailPage({
           customers={customers}
           initialCustomer={customer}
           initialEnrollmentId={redeemingEnrollment.id}
+          userEmail={currentUser.email}
+          onSignInAgain={onSignInAgain}
+          onSignOut={onSignOut}
           onSaved={handleRedemptionSaved}
           onClose={(mayHaveSaved) => {
             setRedeemingEnrollment(null);
@@ -1195,7 +1207,7 @@ export default function CustomerDetailPage({
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
                 <Coins className="w-4 h-4 text-[#183766]" />
-                {txModal.type === 'contribution' ? 'Record Scheme Contribution' : 'Record Scheme Redemption'}
+                Record Scheme Contribution
               </h3>
               <button 
                 onClick={() => setTxModal({ open: false, enrollment: null })}
@@ -1225,25 +1237,23 @@ export default function CustomerDetailPage({
                 </div>
               </div>
 
-              {txModal.type === 'contribution' && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Contribution Source / Payer
-                  </label>
-                  <select
-                    value={txClientPetraId}
-                    onChange={(e) => setTxClientPetraId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
-                  >
-                    <option value="">Voluntary Contribution (Paid by Contributor)</option>
-                    {activeClientIds.map((cid) => (
-                      <option key={cid} value={cid}>
-                        Employer Contribution — {clientMap.get(cid) || cid} ({cid})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Contribution Source / Payer
+                </label>
+                <select
+                  value={txClientPetraId}
+                  onChange={(e) => setTxClientPetraId(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766]"
+                >
+                  <option value="">Voluntary Contribution (Paid by Contributor)</option>
+                  {activeClientIds.map((cid) => (
+                    <option key={cid} value={cid}>
+                      Employer Contribution — {clientMap.get(cid) || cid} ({cid})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -1277,7 +1287,7 @@ export default function CustomerDetailPage({
                   disabled={txSubmitting}
                   className="px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50"
                 >
-                  {txSubmitting ? 'Posting...' : txModal.type === 'contribution' ? 'Post Contribution' : 'Post Redemption'}
+                  {txSubmitting ? 'Posting...' : 'Post Contribution'}
                 </button>
               </div>
             </form>

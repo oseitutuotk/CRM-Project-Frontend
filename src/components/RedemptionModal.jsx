@@ -5,6 +5,7 @@ import {
   FileText,
   History,
   Info,
+  Lock,
   RefreshCw,
   Upload
 } from 'lucide-react';
@@ -27,9 +28,9 @@ import {
   validateForm
 } from '../redemptionForm';
 
-const inputClass = 'w-full px-3 py-2 bg-slate-50 border rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0f1d33]/20 focus:border-[#0f1d33] disabled:opacity-60';
+const inputClass = 'w-full px-3 py-2 bg-slate-50 border rounded-lg text-xs font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#183766]/20 focus:border-[#183766] disabled:opacity-60';
 const secondaryButton = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50';
-const primaryButton = 'px-4 py-2 rounded-lg bg-[#0f1d33] hover:bg-[#182b49] text-white text-xs font-bold disabled:opacity-50';
+const primaryButton = 'px-4 py-2 rounded-lg bg-[#183766] hover:bg-[#122a4e] text-white text-xs font-bold disabled:opacity-50';
 
 const customerIdOf = (customer) => customer?.petraID || customer?.petraId || '';
 
@@ -37,10 +38,15 @@ const customerIdOf = (customer) => customer?.petraID || customer?.petraId || '';
 // open: unmounting aborts any read and discards the file and everything read from it.
 //   onSaved(customerId)      - saved; the parent closes the form and refreshes its data
 //   onClose(mayHaveSaved)    - closed; mayHaveSaved is true if an earlier save had an unclear result
+//   onSignInAgain(password)  - renews an expired session for userEmail; resolves to { ok, error }
+//   onSignOut()              - signs out, which also closes the form
 export default function RedemptionModal({
   customers = [],
   initialCustomer = null,
   initialEnrollmentId = '',
+  userEmail,
+  onSignInAgain,
+  onSignOut,
   onSaved,
   onClose
 }) {
@@ -51,6 +57,7 @@ export default function RedemptionModal({
   );
   const [showErrors, setShowErrors] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const dialogRef = useRef(null);
   const titleRef = useRef(null);
@@ -59,6 +66,7 @@ export default function RedemptionModal({
   const saveMessageRef = useRef(null);
   const readRef = useRef(null); // AbortController of the current read, or null
   const savingRef = useRef(false); // blocks a second submit before React re-renders
+  const sessionExpiredRef = useRef(false); // up-to-date value for a save that's still running
 
   const { customerId, enrollmentsRequest, enrollments, read, result, link, save } = state;
   const isReading = read.status === 'reading';
@@ -103,6 +111,18 @@ export default function RedemptionModal({
     };
   }, [customerId, enrollmentsRequest]);
 
+  // If the session expires, keep the admin's entries and ask for their password. Cancelling the
+  // event stops App from signing out, which would close the form.
+  useEffect(() => {
+    const askToSignIn = (e) => {
+      e.preventDefault();
+      sessionExpiredRef.current = true;
+      setSessionExpired(true);
+    };
+    window.addEventListener('microphoenix:unauthorized', askToSignIn);
+    return () => window.removeEventListener('microphoenix:unauthorized', askToSignIn);
+  }, []);
+
   // Warn before a reload or tab close while saving: the result would be lost.
   useEffect(() => {
     if (!isSaving) return undefined;
@@ -117,14 +137,25 @@ export default function RedemptionModal({
     if (!active || active === document.body || active === dialogRef.current) {
       titleRef.current?.focus({ preventScroll: true });
     }
-  }, [read.status, link]);
+  }, [read.status, link, sessionExpired]);
 
   useEffect(() => {
     if (save.status === 'rejected' || save.status === 'unclear') saveMessageRef.current?.focus();
   }, [save.status]);
 
+  // While the session is expired, the only ways out are signing in or signing out.
   const requestClose = () => {
-    if (!savingRef.current) onClose(state.mayHaveSaved);
+    if (!savingRef.current && !sessionExpiredRef.current) onClose(state.mayHaveSaved);
+  };
+
+  const signInAgain = async (password) => {
+    const res = await onSignInAgain(password);
+    if (res.ok) {
+      sessionExpiredRef.current = false;
+      setSessionExpired(false);
+      dispatch({ type: 'reloadEnrollments' }); // they may have failed to load while signed out
+    }
+    return res;
   };
 
   // ---------------- Reading a form ----------------
@@ -149,7 +180,7 @@ export default function RedemptionModal({
     if (res.ok) {
       dispatch({ type: 'readSucceeded', result: normalizeResult(res.data) });
     } else {
-      const retryable = res.status === 0 || res.status === 408 || res.status === 429 || res.status >= 500;
+      const retryable = [0, 401, 408, 429].includes(res.status) || res.status >= 500;
       dispatch({ type: 'readFailed', error: res.error, retryable });
     }
   };
@@ -215,6 +246,8 @@ export default function RedemptionModal({
     const outcome = classifySave(res);
     if (outcome === 'saved') {
       onSaved(customerId);
+      // Another request found that the session had expired, and the form can't ask any more.
+      if (sessionExpiredRef.current) onSignOut();
       return;
     }
     if (outcome === 'rejected') {
@@ -323,25 +356,37 @@ export default function RedemptionModal({
             id="redemption-title"
             ref={titleRef}
             tabIndex={-1}
-            className="text-sm font-bold text-[#0f1d33] flex items-center gap-2 focus:outline-hidden"
+            className="text-sm font-bold text-[#183766] flex items-center gap-2 focus:outline-hidden"
           >
-            <ArrowUpRight className="w-4 h-4 text-[#c59b27]" aria-hidden="true" />
+            <ArrowUpRight className="w-4 h-4 text-[#183766]" aria-hidden="true" />
             Record Scheme Redemption
           </h3>
-          <button
-            type="button"
-            onClick={requestClose}
-            disabled={isSaving}
-            aria-label="Close"
-            className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors disabled:opacity-50"
-          >
-            ✕
-          </button>
+          {!sessionExpired && (
+            <button
+              type="button"
+              onClick={requestClose}
+              disabled={isSaving}
+              aria-label="Close"
+              className="p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors disabled:opacity-50"
+            >
+              ✕
+            </button>
+          )}
         </div>
+
+        {sessionExpired && (
+          <SignInAgain email={userEmail} isSaving={isSaving} onSignIn={signInAgain} onSignOut={onSignOut} />
+        )}
 
         <p role="status" className="sr-only">{announcement}</p>
 
-        <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col min-h-0">
+        {/* Hidden rather than removed while signed out, so nothing the admin entered is lost. */}
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          noValidate
+          className={sessionExpired ? 'hidden' : 'flex flex-col min-h-0'}
+        >
           <div className="p-4 sm:p-6 overflow-y-auto min-h-0">
             <fieldset disabled={isSaving} className="space-y-5 min-w-0">
               {/* Attachment */}
@@ -361,7 +406,7 @@ export default function RedemptionModal({
 
                 {state.file && (
                   <p className="text-xs font-semibold text-slate-800 flex items-center gap-2 min-w-0">
-                    <FileText className="w-4 h-4 text-[#c59b27] shrink-0" aria-hidden="true" />
+                    <FileText className="w-4 h-4 text-[#183766] shrink-0" aria-hidden="true" />
                     <span className="break-all">{state.file.name}</span>
                   </p>
                 )}
@@ -698,6 +743,77 @@ export default function RedemptionModal({
   );
 }
 
+function SignInAgain({ email, isSaving, onSignIn, onSignOut }) {
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError('');
+    setSubmitting(true);
+    const res = await onSignIn(password);
+    if (!res.ok) {
+      // On success, this is removed along with the password.
+      setError(res.error);
+      setPassword('');
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto">
+      <Notice tone="warning" role="alert" title="Your session has expired">
+        Enter your password to continue. Your redemption details are still here, and nothing will be posted
+        automatically when you sign in.
+      </Notice>
+      {error && <Notice tone="error" role="alert">{error}</Notice>}
+
+      <div>
+        <label htmlFor="redemption-sign-in-email" className="block text-xs font-bold text-slate-700 mb-1">
+          Email address
+        </label>
+        <input
+          id="redemption-sign-in-email"
+          type="email"
+          value={email}
+          readOnly
+          autoComplete="username"
+          className={`${inputClass} border-slate-200`}
+        />
+      </div>
+      <div>
+        <label htmlFor="redemption-sign-in-password" className="block text-xs font-bold text-slate-700 mb-1">
+          Password *
+        </label>
+        <input
+          id="redemption-sign-in-password"
+          type="password"
+          required
+          autoFocus
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className={`${inputClass} border-slate-200`}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onClick={onSignOut} disabled={submitting || isSaving} className={secondaryButton}>
+          Sign out and discard this redemption
+        </button>
+        <button type="submit" disabled={submitting} className={primaryButton}>
+          <span className="inline-flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+            {submitting ? 'Signing in...' : 'Sign in and continue'}
+          </span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function Notice({ tone = 'info', title, role, children }) {
   const colors = {
     info: 'bg-slate-50 border-slate-300 text-slate-700',
@@ -814,7 +930,7 @@ function ReadingProgress({ onCancel }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 text-xs text-slate-700">
-        <div className="w-4 h-4 border-2 border-slate-300 border-t-[#0f1d33] rounded-full animate-spin shrink-0" aria-hidden="true"></div>
+        <div className="w-4 h-4 border-2 border-slate-300 border-t-[#183766] rounded-full animate-spin shrink-0" aria-hidden="true"></div>
         <div>
           <span className="font-bold">Reading the form...</span>{' '}
           <span className="font-mono">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>

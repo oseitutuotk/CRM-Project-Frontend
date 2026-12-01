@@ -8,7 +8,7 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 // `input` is the editable input a field belongs to. Fields without one are read-only and never saved.
 const FIELDS = [
   { key: 'customerName', raw: 'customer_name', label: 'Name', input: 'customer' },
-  { key: 'customerPetraID', raw: 'customer_petra_id', label: 'Petra ID', input: 'customer' },
+  { key: 'customerPetraID', raw: 'customer_petra_id', label: 'Customer ID', input: 'customer' },
   { key: 'pensionNumber', raw: 'pension_number', label: 'Pension number', input: 'customer' },
   { key: 'schemeName', raw: 'scheme_name', label: 'Scheme', input: 'enrollment' },
   { key: 'tier', raw: 'tier', label: 'Tier', input: 'enrollment' },
@@ -455,7 +455,7 @@ export function classifySave(res) {
 }
 
 export function describeRejectedSave({ status, message }) {
-  if (status === 401) return 'Not saved: you are signed out or your session has expired. Sign in again as an admin.';
+  if (status === 401) return "Not saved: your session had expired. Once you've signed in again, check the details and post it again.";
   if (status === 403) return "Not saved: you don't have permission to record this redemption.";
   return message || `The redemption was not saved: the server rejected it (HTTP ${status}).`;
 }
