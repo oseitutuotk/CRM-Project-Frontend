@@ -10,9 +10,7 @@ import {
   canScan,
   createState,
   formatBytes,
-  formatRedemptionValue,
-  isPercentageRedemption,
-  percentageAmount,
+  isFullRedemption,
   isMappedScanKey,
   normalizeGhanaCard,
   reducer,
@@ -212,8 +210,7 @@ export default function NewRedemptionRequestPage({
   const enrollment = (current.enrollments || []).find((item) => String(item.id) === values.enrollmentId) || null;
   const savedAccounts = current.payoutAccounts || [];
   const accountModes = optionLists?.accountPaymentModes || [];
-  const isPercentage = isPercentageRedemption(values);
-  const percentWorth = isPercentage && enrollment ? percentageAmount(values.redemptionValue, enrollment.balance) : null;
+  const isFull = isFullRedemption({ options: optionLists }, values);
   const admins = users.filter(isAdminUser);
 
   const link = scanLink(state);
@@ -282,7 +279,7 @@ export default function NewRedemptionRequestPage({
     dispatch({ type: 'submitStarted' });
     let res;
     try {
-      res = await redemptionRequestsApi.create(buildPayload(state), attachments.map((item) => item.file));
+      res = await redemptionRequestsApi.create(buildPayload(state, ctx), attachments.map((item) => item.file));
     } catch {
       res = { ok: false, status: 0 };
     }
@@ -424,13 +421,13 @@ export default function NewRedemptionRequestPage({
       value={values[name]}
       onChange={(e) => set(name, e.target.value)}
       {...props}
-      className={controlClass(name, props.className)}
+      className={controlClass(name)}
     />
   );
 
   const checkbox = (name, label, props = {}) => (
     <div>
-      <label htmlFor={`rr-${name}`} className="text-sm text-gray-800 block mb-2 whitespace-nowrap">{label}</label>
+      <label htmlFor={`rr-${name}`} className="text-sm text-gray-800 block mb-2 max-w-24 leading-snug">{label}</label>
       <input
         {...aria(name)}
         type="checkbox"
@@ -581,24 +578,19 @@ export default function NewRedemptionRequestPage({
             {field(
               'redemptionValue',
               'Redemption Value',
-              // Not type="number": that hides invalid text and changes when you scroll over it.
-              <div className="relative">
-                {input('redemptionValue', isPercentage ? 'Percentage of the balance, e.g. 25' : 'Amount in GHS', {
-                  inputMode: 'decimal',
-                  className: isPercentage ? 'pr-8' : '',
-                })}
-                {isPercentage && (
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500 pointer-events-none" aria-hidden="true">%</span>
-                )}
-              </div>,
-              {
-                required: true,
-                after: percentWorth !== null && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    {formatRedemptionValue('Percentage', parseFloat(values.redemptionValue))} of {formatMoney(enrollment.balance)} is {formatMoney(percentWorth)}.
-                  </p>
-                ),
-              }
+              isFull ? (
+                <input
+                  {...aria('redemptionValue')}
+                  readOnly
+                  value={enrollment ? formatMoney(enrollment.balance) : ''}
+                  placeholder="The product's full balance"
+                  className={controlClass('redemptionValue')}
+                />
+              ) : (
+                // Not type="number": that hides invalid text and changes when you scroll over it.
+                input('redemptionValue', 'Redemption Value', { inputMode: 'decimal' })
+              ),
+              { required: true }
             )}
 
             {field(
@@ -754,7 +746,7 @@ export default function NewRedemptionRequestPage({
               'Client redemption notification sent to (Email)',
               input('notificationEmail', 'Enter email address...', { type: 'email', inputMode: 'email' }),
               {
-                required: values.contactType === 'Email',
+                required: /email/i.test(values.contactType),
                 after: selectedCustomer?.email && values.notificationEmail.trim().toLowerCase() !== selectedCustomer.email.toLowerCase() && (
                   <button
                     type="button"
@@ -1156,7 +1148,7 @@ function RecentRequests({ customerId }) {
         {list.items.map((item) => (
           <li key={item.id} className="py-1.5 flex flex-wrap justify-between gap-2">
             <span>#{item.id} · {new Date(item.createdAt).toLocaleString()} · {item.schemeName}</span>
-            <span className="font-mono font-semibold">{formatRedemptionValue(item.redemptionType, item.redemptionValue)}</span>
+            <span className="font-mono font-semibold">{formatMoney(item.redemptionValue)}</span>
           </li>
         ))}
       </ul>

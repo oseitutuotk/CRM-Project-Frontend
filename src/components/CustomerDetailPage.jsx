@@ -20,7 +20,8 @@ import {
   ShieldCheck,
   Briefcase,
   ArrowRightLeft,
-  Receipt
+  Receipt,
+  ChevronDown
 } from 'lucide-react';
 import { customersApi, schemesApi } from '../api';
 import RedemptionModal from './RedemptionModal';
@@ -47,6 +48,7 @@ export default function CustomerDetailPage({
   const [warnings, setWarnings] = useState([]);
   const [contributions, setContributions] = useState([]);
   const [redemptions, setRedemptions] = useState([]);
+  const [logOpen, setLogOpen] = useState(true);
   const [totalContributed, setTotalContributed] = useState(0);
   const [totalRedeemed, setTotalRedeemed] = useState(0);
   const [txFilter, setTxFilter] = useState('ALL'); // 'ALL' | 'CONTRIBUTION' | 'REDEMPTION'
@@ -828,11 +830,23 @@ export default function CustomerDetailPage({
 
       {/* Combined Chronological Transaction History Log */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-        <div className="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className={`p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${logOpen ? 'border-b border-slate-200' : ''}`}>
           <div>
-            <h3 className="text-sm font-bold text-[#183766] flex items-center gap-2">
-              <Receipt className="w-4 h-4 text-[#183766]" />
-              Contribution & Redemption Log ({combinedTransactions.length})
+            <h3 className="text-sm font-bold text-[#183766]">
+              <button
+                type="button"
+                onClick={() => setLogOpen((open) => !open)}
+                aria-expanded={logOpen}
+                aria-controls="customer-transaction-log"
+                className="flex items-center gap-2 rounded hover:text-[#122a4e] focus-visible:outline-2 focus-visible:outline-[#183766]"
+              >
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${logOpen ? '' : '-rotate-90'}`}
+                  aria-hidden="true"
+                />
+                <Receipt className="w-4 h-4 text-[#183766]" aria-hidden="true" />
+                Contribution & Redemption Log ({combinedTransactions.length})
+              </button>
             </h3>
             <p className="text-xs text-slate-500">
               Complete chronological ledger of all contributions and redemptions across this contributor's schemes
@@ -856,6 +870,7 @@ export default function CustomerDetailPage({
               </span>
             </div>
 
+            {logOpen && (
             <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-[11px] font-bold">
               <button
                 onClick={() => setTxFilter('ALL')}
@@ -882,9 +897,11 @@ export default function CustomerDetailPage({
                 Redemptions ({redemptions.length})
               </button>
             </div>
+            )}
           </div>
         </div>
 
+        <div id="customer-transaction-log" hidden={!logOpen}>
         {filteredTransactions.length === 0 ? (
           <div className="py-12 text-center text-xs text-slate-400">
             No transactions recorded yet for this contributor.
@@ -959,6 +976,7 @@ export default function CustomerDetailPage({
             </table>
           </div>
         )}
+        </div>
       </div>
 
       {/* Enroll in Scheme Modal */}
