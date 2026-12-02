@@ -105,7 +105,12 @@ async function request(path, { signal, timeoutMs, ...options } = {}) {
         errorMessage = `HTTP ${response.status}: ${response.statusText}`;
       }
       const message = typeof responseData?.message === 'string' ? responseData.message : null;
-      return { ok: false, status: response.status, error: errorMessage, data: null, message };
+      // Per-field problems, as { fieldName: message }, when the backend sends them.
+      const fieldErrors =
+        responseData?.errors && typeof responseData.errors === 'object' && !Array.isArray(responseData.errors)
+          ? responseData.errors
+          : null;
+      return { ok: false, status: response.status, error: errorMessage, data: null, message, fieldErrors };
     }
 
     return { ok: true, status: response.status, data: responseData, error: null };
@@ -390,5 +395,52 @@ export const redemptionsApi = {
       res = { ok: false, status: 0, data: null, message: null, reason: 'invalid-response' };
     }
     return res.ok ? res : { ...res, error: describeExtractError(res) };
+  },
+};
+
+// Redemption requests (the Phoenix-style "New Redemption Request" page). Admins only.
+export const redemptionRequestsApi = {
+  getOptions: async () => request('/api/redemption-requests/options'),
+  getAll: async ({ status, customerPetraId } = {}) => {
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    if (customerPetraId) params.set('customerPetraId', customerPetraId);
+    const query = params.toString();
+    return request(`/api/redemption-requests${query ? `?${query}` : ''}`);
+  },
+  getById: async (id) => request(`/api/redemption-requests/${id}`),
+  // `data` is the request as an object; `files` are the attachments (File objects).
+  create: async (data, files, { signal } = {}) => {
+    const body = new FormData();
+    body.append('data', JSON.stringify(data));
+    files.forEach((file) => body.append('files', file, file.name));
+    return request('/api/redemption-requests', { method: 'POST', body, signal, timeoutMs: 120_000 });
+  },
+  getPayoutAccounts: async (customerPetraId) =>
+    request(`/api/customers/${encodeURIComponent(customerPetraId)}/payout-accounts`),
+  // Downloads an attachment with the session's token and saves it under its own file name.
+  downloadAttachment: async (requestId, attachment) => {
+    const baseUrl = getApiBaseUrl();
+    const path = `/api/redemption-requests/${requestId}/attachments/${attachment.id}`;
+    const url = baseUrl ? `${baseUrl.replace(/\/$/, '')}${path}` : path;
+    try {
+      const response = await fetch(url, {
+        cache: 'no-store',
+        headers: {
+          'X-Tunnel-Skip-Anti-Abuse-Page': 'true',
+          ...(getAuthToken() ? { Authorization: `Bearer ${getAuthToken()}` } : {}),
+        },
+      });
+      if (!response.ok) return { ok: false, status: response.status };
+      const objectUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = attachment.fileName;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000);
+      return { ok: true };
+    } catch {
+      return { ok: false, status: 0 };
+    }
   },
 };

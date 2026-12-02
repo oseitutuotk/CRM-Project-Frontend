@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   LogOut,
+  FileText,
   X
 } from 'lucide-react';
 
@@ -15,6 +16,7 @@ const NAV_ITEMS = [
   { id: 'customers', label: 'Customers', icon: Users },
   { id: 'schemes', label: 'Pension Schemes', icon: Layers },
   { id: 'users', label: 'User Accounts', icon: ShieldCheck },
+  { id: 'redemption-requests', label: 'Redemption Requests', icon: FileText, adminOnly: true },
 ];
 
 export default function Sidebar({
@@ -81,12 +83,13 @@ export default function Sidebar({
               Workspace
             </div>
           )}
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
             const Icon = item.icon;
             const isActive =
               activeTab === item.id ||
               (item.id === 'clients' && activeTab === 'client-detail') ||
-              (item.id === 'customers' && activeTab === 'customer-detail');
+              (item.id === 'customers' && activeTab === 'customer-detail') ||
+              (item.id === 'redemption-requests' && activeTab.startsWith('redemption-request'));
 
             return (
               <button
@@ -152,7 +155,8 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden md:block shrink-0">{renderSidebarContent(false)}</aside>
+      {/* Pinned to the window's height, so Sign out stays visible however long the page is. */}
+      <aside className="hidden md:block shrink-0 sticky top-0 h-screen self-start">{renderSidebarContent(false)}</aside>
 
       {/* Mobile Drawer */}
       {mobileOpen && (

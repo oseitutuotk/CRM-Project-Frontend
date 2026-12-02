@@ -9,6 +9,9 @@ const TAB_TITLES = {
   'customer-detail': 'Customer Profile',
   schemes: 'Pension Schemes',
   users: 'User Accounts',
+  'redemption-requests': 'Redemption Requests',
+  'redemption-request-new': 'New Redemption Request',
+  'redemption-request-detail': 'Redemption Request',
 };
 
 export default function TopBar({

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import Dashboard from './components/Dashboard';
@@ -9,6 +9,8 @@ import UsersTab from './components/UsersTab';
 import ClientDetailPage from './components/ClientDetailPage';
 import CustomerDetailPage from './components/CustomerDetailPage';
 import LoginPage from './components/LoginPage';
+import RedemptionRequestsTab, { RedemptionRequestDetail } from './components/RedemptionRequestsTab';
+import NewRedemptionRequestPage from './components/NewRedemptionRequestPage';
 import { 
   authApi, 
   clientsApi, 
@@ -37,6 +39,17 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'clients' | 'customers' | 'schemes' | 'client-detail' | 'customer-detail'
   const [selectedClientId, setSelectedClientId] = useState(null);
   const [selectedCustomerId, setSelectedCustomerId] = useState(null);
+  const [selectedRedemptionRequestId, setSelectedRedemptionRequestId] = useState(null);
+
+  // A page with unsaved work (the new redemption request) can veto leaving it from the sidebar.
+  const leaveGuardRef = useRef(null);
+  const registerLeaveGuard = useCallback((guard) => {
+    leaveGuardRef.current = guard;
+  }, []);
+  const navigate = (tab) => {
+    if (leaveGuardRef.current && !leaveGuardRef.current()) return;
+    setActiveTab(tab);
+  };
 
   // Authentication State
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
@@ -435,9 +448,11 @@ export default function App() {
       {/* Left Navigation Sidebar */}
       <Sidebar
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={navigate}
         user={currentUser}
-        onLogout={handleLogout}
+        onLogout={() => {
+          if (!leaveGuardRef.current || leaveGuardRef.current()) handleLogout();
+        }}
         collapsed={sidebarCollapsed}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -571,6 +586,43 @@ export default function App() {
             onDeleteCustomer={handleDeleteCustomer}
             currentUser={currentUser}
             showToast={showToast}
+          />
+        )}
+
+        {activeTab === 'redemption-requests' && (
+          <RedemptionRequestsTab
+            onNew={() => setActiveTab('redemption-request-new')}
+            onOpen={(id) => {
+              setSelectedRedemptionRequestId(id);
+              setActiveTab('redemption-request-detail');
+            }}
+          />
+        )}
+
+        {activeTab === 'redemption-request-new' && (
+          <NewRedemptionRequestPage
+            customers={customers}
+            clients={clients}
+            users={users}
+            currentUser={currentUser}
+            registerLeaveGuard={registerLeaveGuard}
+            onCancel={() => navigate('redemption-requests')}
+            onCreated={(id) => {
+              leaveGuardRef.current = null;
+              showToast(`Redemption request #${id} created. It's pending; no balance has changed.`, 'success');
+              setSelectedRedemptionRequestId(id);
+              setActiveTab('redemption-request-detail');
+            }}
+            onSignInAgain={handleSignInAgain}
+            onSignOut={handleLogout}
+          />
+        )}
+
+        {activeTab === 'redemption-request-detail' && (
+          <RedemptionRequestDetail
+            key={selectedRedemptionRequestId}
+            requestId={selectedRedemptionRequestId}
+            onBack={() => setActiveTab('redemption-requests')}
           />
         )}
         </main>
