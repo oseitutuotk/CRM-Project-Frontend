@@ -10,7 +10,10 @@ import {
   canScan,
   createState,
   formatBytes,
+  formatRedemptionValue,
   isFullRedemption,
+  isPercentageRedemption,
+  percentageAmount,
   isMappedScanKey,
   normalizeGhanaCard,
   reducer,
@@ -211,6 +214,8 @@ export default function NewRedemptionRequestPage({
   const savedAccounts = current.payoutAccounts || [];
   const accountModes = optionLists?.accountPaymentModes || [];
   const isFull = isFullRedemption({ options: optionLists }, values);
+  const isPercentage = !isFull && isPercentageRedemption(values);
+  const percentWorth = isPercentage && enrollment ? percentageAmount(values.redemptionValue, enrollment.balance) : null;
   const admins = users.filter(isAdminUser);
 
   const link = scanLink(state);
@@ -421,7 +426,7 @@ export default function NewRedemptionRequestPage({
       value={values[name]}
       onChange={(e) => set(name, e.target.value)}
       {...props}
-      className={controlClass(name)}
+      className={controlClass(name, props.className)}
     />
   );
 
@@ -588,9 +593,24 @@ export default function NewRedemptionRequestPage({
                 />
               ) : (
                 // Not type="number": that hides invalid text and changes when you scroll over it.
-                input('redemptionValue', 'Redemption Value', { inputMode: 'decimal' })
+                <div className="relative">
+                  {input('redemptionValue', isPercentage ? 'Percentage of the balance, e.g. 25' : 'Amount in GHS', {
+                    inputMode: 'decimal',
+                    className: isPercentage ? 'pr-8' : '',
+                  })}
+                  {isPercentage && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500 pointer-events-none" aria-hidden="true">%</span>
+                  )}
+                </div>
               ),
-              { required: true }
+              {
+                required: true,
+                after: percentWorth !== null && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    {formatRedemptionValue('Percentage', parseFloat(values.redemptionValue))} of {formatMoney(enrollment.balance)} is {formatMoney(percentWorth)}.
+                  </p>
+                ),
+              }
             )}
 
             {field(
@@ -1148,7 +1168,7 @@ function RecentRequests({ customerId }) {
         {list.items.map((item) => (
           <li key={item.id} className="py-1.5 flex flex-wrap justify-between gap-2">
             <span>#{item.id} · {new Date(item.createdAt).toLocaleString()} · {item.schemeName}</span>
-            <span className="font-mono font-semibold">{formatMoney(item.redemptionValue)}</span>
+            <span className="font-mono font-semibold">{formatRedemptionValue(item.redemptionType, item.redemptionValue)}</span>
           </li>
         ))}
       </ul>

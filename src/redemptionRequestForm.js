@@ -345,7 +345,16 @@ export function scanSuggestions(state, ctx) {
 const isAccountMode = (ctx, mode) => (ctx.options?.accountPaymentModes || []).includes(mode);
 const AMOUNT = 'Amount';
 const PERCENTAGE = 'Percentage';
+const FULL = 'Full';
 export const isPercentageRedemption = (values) => values.redemptionType === PERCENTAGE;
+
+// A full redemption takes the product's whole balance, so there's no value to type in.
+// ctx: { options }. The backend's options currently offer only Percentage and Amount, so this is true
+// only once they include a full type (named by options.fullRedemption, or "Full").
+export function isFullRedemption(ctx, values) {
+  const full = ctx?.options?.fullRedemption || FULL;
+  return values.redemptionType === full && Boolean(ctx?.options?.redemptionTypes?.includes(full));
+}
 
 // A percentage (0-100, up to 2 decimals) of the product's balance.
 export function parsePercentage(text) {
@@ -386,7 +395,9 @@ export function validate(state, ctx) {
   need('totalAmountType', 'Choose the total amount type.');
   need('enrollmentId', values.customerId ? 'Choose the product.' : 'Choose the customer first.');
 
-  if (isPercentageRedemption(values)) {
+  if (isFullRedemption(ctx, values)) {
+    // The value is the product's balance, checked below.
+  } else if (isPercentageRedemption(values)) {
     const percent = parsePercentage(values.redemptionValue);
     if (percent.error) errors.redemptionValue = percent.error;
   } else {
@@ -440,8 +451,12 @@ export const FIELD_ORDER = [
   'notificationEmail', 'idType', 'idNumber', 'waiveTax', 'requestDate', 'attachments', 'confirmed',
 ];
 
-export function buildPayload(state) {
+// ctx: { options, enrollment }, as for validate.
+export function buildPayload(state, ctx = {}) {
   const { values } = state;
+  const redemptionValue = isFullRedemption(ctx, values)
+    ? Number(ctx.enrollment?.balance)
+    : (isPercentageRedemption(values) ? parsePercentage : parseAmount)(values.redemptionValue).value;
   const saved = values.payoutAccountId && values.payoutAccountId !== 'new' ? Number(values.payoutAccountId) : null;
   const typed = values.payoutAccountId === 'new';
   const clean = (value) => value.trim() || null;
@@ -453,7 +468,7 @@ export function buildPayload(state) {
     requestType: values.requestType,
     assignedToUserId: values.assignedToUserId,
     redemptionType: values.redemptionType,
-    redemptionValue: (isPercentageRedemption(values) ? parsePercentage : parseAmount)(values.redemptionValue).value,
+    redemptionValue,
     totalAmountType: values.totalAmountType,
     schemeEnrollmentId: Number(values.enrollmentId),
     paymentMode: values.paymentMode || null,
