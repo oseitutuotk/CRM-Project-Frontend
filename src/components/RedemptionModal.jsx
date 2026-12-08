@@ -450,7 +450,7 @@ export default function RedemptionModal({
                           Try reading again
                         </button>
                       )}
-                      {state.file && link !== 'conflict' && link !== 'unlinked' && (
+                      {state.file && link !== 'conflict' && link !== 'unlinked' && link !== 'suggested' && (
                         <button type="button" onClick={() => dispatch({ type: 'resultDismissed' })} className={secondaryButton}>
                           Remove form
                         </button>
@@ -461,6 +461,31 @@ export default function RedemptionModal({
               </section>
 
               {/* How the form relates to the selected customer */}
+              {link === 'suggested' && (
+                <Notice tone="warning" role="alert" title="Suggested customer: check the name">
+                  <p>
+                    The ID on the form belongs to <strong>{describeCustomer(result.customer)}</strong>.{' '}
+                    {result.customer.nameMatch === 'similar' && result.formName ? (
+                      <>
+                        The form says <strong>{result.formName}</strong>, which is close to the CRM name but not the same.
+                      </>
+                    ) : (
+                      'No name was read from the form to confirm it.'
+                    )}{' '}
+                    Nothing from the form has been applied yet.
+                  </p>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    <button type="button" onClick={() => dispatch({ type: 'switchedToMatch' })} className={secondaryButton}>
+                      Use {result.customer.name}
+                    </button>
+                    <button type="button" onClick={() => dispatch({ type: 'resultDismissed' })} className={secondaryButton}>
+                      Dismiss the form and continue manually
+                    </button>
+                  </div>
+                  <p className="mt-2">Or choose a different customer below.</p>
+                </Notice>
+              )}
+
               {link === 'conflict' && (
                 <Notice tone="error" role="alert" title="This form matches a different customer">
                   <p>
@@ -531,7 +556,7 @@ export default function RedemptionModal({
                       : 'From the original customer search (no match)'
                   }
                 >
-                  <p className="mb-1">These don't apply to the customer selected below.</p>
+                  {link !== 'suggested' && <p className="mb-1">These don't apply to the customer selected below.</p>}
                   <WarningList warnings={originalMatchWarnings} labelFor={labelFor} />
                 </Notice>
               )}
