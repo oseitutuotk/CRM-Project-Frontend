@@ -6,24 +6,49 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 // The fields the form reader returns. `raw` is the key in the response's `fields` object.
 // Keep this mapping explicit: converting customer_petra_id to camelCase gives the wrong key.
 // `input` is the editable input a field belongs to. Fields without one are read-only and never saved.
+// Matches the Petra "Tier 3 Redemption and Bank Details Form". The form has separate name boxes:
+// the reader joins them into customerName, and the parts are shown as written.
 const FIELDS = [
   { key: 'customerName', raw: 'customer_name', label: 'Name', input: 'customer' },
-  { key: 'customerPetraID', raw: 'customer_petra_id', label: 'Customer ID', input: 'customer' },
+  { key: 'firstName', raw: 'first_name', label: 'First name (as written)', input: 'customer' },
+  { key: 'middleName', raw: 'middle_name', label: 'Middle name (as written)', input: 'customer' },
+  { key: 'surname', raw: 'surname', label: 'Surname (as written)', input: 'customer' },
+  { key: 'customerPetraID', raw: 'customer_petra_id', label: 'Petra ID', input: 'customer' },
   { key: 'pensionNumber', raw: 'pension_number', label: 'Pension number', input: 'customer' },
   { key: 'schemeName', raw: 'scheme_name', label: 'Scheme', input: 'enrollment' },
   { key: 'tier', raw: 'tier', label: 'Tier', input: 'enrollment' },
+  { key: 'withdrawalType', raw: 'withdrawal_type', label: 'Withdrawal type', input: 'amount' },
   { key: 'amount', raw: 'amount', label: 'Amount', input: 'amount' },
+  { key: 'ghanaCardNumber', raw: 'ghana_card_number', label: 'Ghana Card number' },
+  { key: 'ssnitNumber', raw: 'ssnit_number', label: 'SSNIT number' },
   { key: 'phone', raw: 'phone', label: 'Phone' },
   { key: 'email', raw: 'email', label: 'Email' },
   { key: 'employerName', raw: 'employer_name', label: 'Employer' },
   { key: 'reason', raw: 'reason', label: 'Reason' },
+  { key: 'hasPreviousTrustee', raw: 'has_previous_trustee', label: 'Tier 3 funds with a previous trustee' },
+  { key: 'previousTenYears', raw: 'previous_ten_years', label: 'Combined contributions 10+ years' },
+  { key: 'transferPreviousFunds', raw: 'transfer_previous_funds', label: 'Transfer previous funds for tax exemption' },
+  { key: 'employerVested', raw: 'employer_vested', label: 'Employer contribution vested' },
+  { key: 'vestedPercent', raw: 'vested_percent', label: 'Vested %' },
+  { key: 'hasLoan', raw: 'has_loan', label: 'Loan or lien to recover' },
+  { key: 'loanAmount', raw: 'loan_amount', label: 'Loan or lien amount' },
+  { key: 'employmentStartDate', raw: 'employment_start_date', label: 'Date of employment' },
+  { key: 'employmentExitDate', raw: 'employment_exit_date', label: 'Date of exit' },
+  { key: 'employerSigned', raw: 'employer_signed', label: 'Employer signed and stamped' },
   { key: 'bankName', raw: 'bank_name', label: 'Bank' },
   { key: 'bankBranch', raw: 'bank_branch', label: 'Bank branch' },
   { key: 'accountName', raw: 'account_name', label: 'Account name' },
   { key: 'accountNumber', raw: 'account_number', label: 'Account number' },
+  { key: 'updateBankRecords', raw: 'update_bank_records', label: 'Update bank records' },
   { key: 'requestDate', raw: 'request_date', label: 'Request date' },
-  { key: 'signed', raw: 'signed', label: 'Signed' },
+  { key: 'signed', raw: 'signed', label: 'Signed by customer' },
 ];
+
+const WITHDRAWAL_TYPES = { partial: 'Partial withdrawal', full: 'Full withdrawal (100%)', transfer: 'Transfer' };
+const YES_NO_KEYS = new Set([
+  'signed', 'employerSigned', 'hasPreviousTrustee', 'previousTenYears', 'transferPreviousFunds', 'hasLoan',
+  'updateBankRecords',
+]);
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -54,11 +79,13 @@ const plainText = (value) => {
 };
 
 function formatValue(key, value) {
-  if (key === 'signed' && !hasValue(value)) return 'Unknown';
+  if (YES_NO_KEYS.has(key) && !hasValue(value)) return 'Unknown';
   if (!hasValue(value)) return 'Not read';
   if (key === 'tier') return value === 'Tier2' || value === 'Tier3' ? tierLabel(value) : plainText(value);
   if (key === 'amount' && typeof value === 'number') return formatMoney(value);
-  if (key === 'requestDate') {
+  if (key === 'withdrawalType') return WITHDRAWAL_TYPES[value] || plainText(value);
+  if (key === 'employerVested' && typeof value === 'string') return value.charAt(0).toUpperCase() + value.slice(1);
+  if (key.endsWith('Date')) {
     // Split the text rather than using Date, which could shift the day between timezones.
     const [, year, month, day] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) || [];
     if (MONTHS[Number(month) - 1]) return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
@@ -139,7 +166,8 @@ export function normalizeResult(data) {
   const fields = defs
     .filter((def) => def.key in draft || flagged.has(def.key) || hasValue(written[def.raw]))
     .map((def) => {
-      const value = formatValue(def.key, draft[def.key]);
+      // Fields that aren't in the draft (such as the name parts) are shown as written.
+      const value = formatValue(def.key, def.key in draft ? draft[def.key] : written[def.raw]);
       const asWritten = plainText(written[def.raw]);
       return {
         key: def.key,
@@ -151,12 +179,16 @@ export function normalizeResult(data) {
       };
     });
 
+  // nameMatch says how the name on the form compares with the matched customer's CRM name.
+  // 'exact' (or missing, from an older backend) fills the customer in; 'similar' and 'missing'
+  // only suggest it. On 'different' the backend returns no customer.
   let customer = null;
   if (isObject(match.customer) && plainText(match.customer.petraID)) {
     customer = {
       petraID: plainText(match.customer.petraID),
       pensionNumber: plainText(match.customer.pensionNumber) || '',
       name: plainText(match.customer.name) || plainText(match.customer.petraID),
+      nameMatch: ['similar', 'missing'].includes(match.nameMatch) ? match.nameMatch : 'exact',
     };
   }
   const suggested = customer && hasValue(match.suggestedEnrollmentId)
@@ -171,6 +203,7 @@ export function normalizeResult(data) {
     warnings,
     needsReview,
     customer,
+    formName: plainText(draft.customerName),
     suggestedId: suggested ? String(suggested.id) : '',
     amountText: amountToText(draft.amount),
     // Keep only whether parseError was set: its text is internal and may quote the form.
@@ -191,9 +224,11 @@ export const matchWarningsApply = (state) =>
 // from the file). Only untouched 'form' values are cleared when the file changes.
 //
 // `link` is how the result relates to the selected customer:
-//   'applied'  - values could be used
-//   'conflict' - the form matches a different customer (blocks saving)
-//   'unlinked' - no customer matched; the admin must confirm it's the right one (blocks saving)
+//   'applied'   - values could be used
+//   'suggested' - the form's ID matched a customer whose name is only similar (or wasn't read);
+//                 the admin must accept the customer or choose one (blocks saving)
+//   'conflict'  - the form matches a different customer (blocks saving)
+//   'unlinked'  - no customer matched; the admin must confirm it's the right one (blocks saving)
 export function createFormState({ customerId = '', enrollmentId = '' }) {
   return {
     openedFromEnrollment: Boolean(enrollmentId),
@@ -282,13 +317,31 @@ function linkResult(state, options) {
   if (!customer && state.customerId && hasData) {
     return edited(state, { link: 'unlinked' });
   }
+  // A name that's only similar doesn't prove it's the same person, so don't fill the customer in.
+  // (If the admin had already chosen this customer, the checks above have passed and it's used.)
+  if (customer && !state.customerId && customer.nameMatch !== 'exact') {
+    return edited(state, { link: 'suggested' });
+  }
   return applyResult(state, options);
+}
+
+// The admin chose a customer while a suggestion or the resulting conflict was showing.
+function relinkSuggestion(state, customerId) {
+  const next = setCustomer(state, customerId, 'admin');
+  if (!customerId) return edited(next, { link: 'suggested' });
+  if (customerId === state.result.customer.petraID) return applyResult(next, { selectSuggestion: true });
+  return edited(next, { link: 'conflict' });
 }
 
 export function formReducer(state, action) {
   switch (action.type) {
     case 'customerChanged': {
       if (action.customerId === state.customerId) return state;
+      const fromSuggestion =
+        state.result?.customer &&
+        !state.customerChosenBeforeResult &&
+        (state.link === 'suggested' || state.link === 'conflict');
+      if (fromSuggestion) return relinkSuggestion(state, action.customerId);
       const next = setCustomer(state, action.customerId, 'admin');
       // If a customer was already selected when the result arrived, check the link again for
       // the new customer. Otherwise the admin is choosing or correcting it, so just show a note.
@@ -366,7 +419,7 @@ export function formReducer(state, action) {
       return { ...clearResult(state), file: null, fileError: '', read: { status: 'idle' } };
 
     case 'switchedToMatch':
-      if (state.link !== 'conflict') return state;
+      if (state.link !== 'conflict' && state.link !== 'suggested') return state;
       return applyResult(setCustomer(state, state.result.customer.petraID, 'admin'), { selectSuggestion: true });
 
     case 'formOwnerConfirmed':
@@ -411,6 +464,7 @@ export const needsConfirmation = (state) => Boolean(state.result?.hasData);
 export function blockedReason(state) {
   if (state.save.status === 'saving') return 'Saving the redemption.';
   if (state.read.status === 'reading') return 'Wait for the form to be read, or cancel reading.';
+  if (state.link === 'suggested') return 'Accept the suggested customer, or choose the customer yourself.';
   if (state.link === 'conflict') return 'Choose what to do about the customer mismatch first.';
   if (state.link === 'unlinked') return 'Confirm that the form belongs to this customer, or dismiss it.';
   if (state.save.status === 'unclear' && !state.save.historyChecked) {
